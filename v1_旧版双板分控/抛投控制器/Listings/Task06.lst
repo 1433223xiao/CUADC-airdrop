@@ -1,0 +1,71 @@
+C251 COMPILER V5.60.0,  Task06                                                             04/10/25  17:40:51  PAGE 1   
+
+
+C251 COMPILER V5.60.0, COMPILATION OF MODULE Task06
+OBJECT MODULE PLACED IN .\Objects\Task06.obj
+COMPILER INVOKED BY: C:\Keil_v5\C251\BIN\C251.EXE Task06.c XSMALL BROWSE DEBUG PRINT(.\Listings\Task06.lst) TABS(2) OBJE
+                    -CT(.\Objects\Task06.obj) 
+
+stmt  level    source
+
+    1          
+    2          /* Task06 任务06文件        */
+    3          /*---------------------------------------------------------------------*/
+    4          
+    5          #include  "Task06.h"
+    6          #include  "SYS_Data.h"
+    7          #include  "SYS_config.h"
+    8          #include  "Communication.h"
+    9          #include  "Base.h"
+   10          #include  "GPS.h"
+   11          #include  "SBUS.h"
+   12          /*///////////////任务6：/////////
+   13          功能: 抛投距离计算
+   14          运行时间间隔：  10ms
+   15                 频率 ：  100HZ   
+   16          时间轴偏移  ：  ms
+   17          *//////////////////////////////
+   18          void TASK_06(void)
+   19          {
+   20   1        //开始执行数据计算
+   21   1          float D_H=0;
+   22   1          float Time_H=0;//
+   23   1          long Tall_Time=0;//*ms
+   24   1          D_H=(Altitude-Target_Alt)/10;//计算高度差*m
+   25   1          //公式S=1/2GT2→T=sqr（2S/G),G=9.8→T=sqr（S/4.9)
+   26   1          Time_H=SquareRootFloat(D_H/4.9);//下落时间*秒
+   27   1          Time_H=Time_H*1000;//下落时间*ms
+   28   1          
+   29   1          Tall_Time=Time_H+GPS_Delayms+Open_Delayms;
+   30   1          Fly_Rang=Tall_Time*GPS_Speed;
+   31   1          Fly_Rang/=1000;//飞行距离*0.1m
+   32   1          //计算落点GPS坐标
+   33   1          GPS_BackWardPoint(&gps_Down, GPS_lon, GPS_Lat, Fly_Rang, GPS_HDG);
+*** WARNING C188 IN LINE 33 OF Task06.c: 'parameter 4': value truncated
+   34   1      
+   35   1      }
+   36            
+
+
+Module Information          Static   Overlayable
+------------------------------------------------
+  code size            =       143     ------
+  ecode size           =    ------     ------
+  data size            =    ------     ------
+  idata size           =    ------     ------
+  pdata size           =    ------     ------
+  xdata size           =    ------     ------
+  xdata-const size     =    ------     ------
+  edata size           =    ------     ------
+  bit size             =    ------     ------
+  ebit size            =    ------     ------
+  bitaddressable size  =    ------     ------
+  ebitaddressable size =    ------     ------
+  far data size        =    ------     ------
+  huge data size       =    ------     ------
+  const size           =    ------     ------
+  hconst size          =    ------     ------
+End of Module Information.
+
+
+C251 COMPILATION COMPLETE.  1 WARNING(S),  0 ERROR(S)

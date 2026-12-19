@@ -1,0 +1,79 @@
+C251 COMPILER V5.60.0,  Task03                                                             04/10/25  17:40:50  PAGE 1   
+
+
+C251 COMPILER V5.60.0, COMPILATION OF MODULE Task03
+OBJECT MODULE PLACED IN .\Objects\Task03.obj
+COMPILER INVOKED BY: C:\Keil_v5\C251\BIN\C251.EXE Task03.c XSMALL BROWSE DEBUG PRINT(.\Listings\Task03.lst) TABS(2) OBJE
+                    -CT(.\Objects\Task03.obj) 
+
+stmt  level    source
+
+    1          
+    2          /* Task03任务03文件        */
+    3          /*---------------------------------------------------------------------*/
+    4          
+    5          #include  "Task03.h"
+    6          #include  "SYS_Data.h"
+    7          #include  "Base.h"
+    8          #include  "SYS_config.h"
+    9          #include  "Communication.h"
+   10          #include  "STC32G_UART.h"
+   11          #include  "SBUS.h"
+   12          
+   13          /*///////////////任务3：/////////
+   14          功能:SBUS数据接受处理
+   15          运行时间间隔：   10ms
+   16                 频率 ：   100HZ
+   17          时间轴偏移  ：  ms
+   18          *//////////////////////////////
+   19          void TASK_03(void)
+   20          {
+   21   1      if(COM4.RX_TimeOut > 0)   //超时计数,接收到数据
+   22   1        {
+   23   2          COM4.RX_TimeOut=0;
+   24   2          UA4_RX_stopCount=0;
+   25   2          UA4_RX_stop=0;        
+   26   2        }
+   27   1        else//未接收到数据
+   28   1        {
+   29   2          UA4_RX_stopCount+=1;
+   30   2          if(UA4_RX_stopCount>1)
+   31   2          {
+   32   3            UA4_RX_stopCount=2;
+   33   3            if(UA4_RX_stop==0)//判断是否刚结束
+   34   3             {  
+   35   4                         
+   36   4               SBUS_Parser(RX4_Buffer);
+   37   4               USB_SendData(RX4_Buffer,COM4.RX_Cnt);    //发送数据缓冲区，长度
+   38   4               COM4.RX_Cnt = 0;
+   39   4             }
+   40   3             UA4_RX_stop=1;//单帧数据接收结束         
+   41   3           }          
+   42   2         }  
+   43   1      }
+
+
+Module Information          Static   Overlayable
+------------------------------------------------
+  code size            =        79     ------
+  ecode size           =    ------     ------
+  data size            =    ------     ------
+  idata size           =    ------     ------
+  pdata size           =    ------     ------
+  xdata size           =    ------     ------
+  xdata-const size     =    ------     ------
+  edata size           =    ------     ------
+  bit size             =    ------     ------
+  ebit size            =    ------     ------
+  bitaddressable size  =    ------     ------
+  ebitaddressable size =    ------     ------
+C251 COMPILER V5.60.0,  Task03                                                             04/10/25  17:40:50  PAGE 2   
+
+  far data size        =    ------     ------
+  huge data size       =    ------     ------
+  const size           =    ------     ------
+  hconst size          =    ------     ------
+End of Module Information.
+
+
+C251 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

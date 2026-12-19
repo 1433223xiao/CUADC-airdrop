@@ -1,0 +1,23 @@
+services:
+  ardupilot-v3-sim:
+    image: sim-ardupilot-airdrop-sim:latest
+    container_name: cuadc2026-v3-blind500
+    volumes:
+      - ../飞控脚本:/mounted/v3_scripts:ro
+      - ../飞控参数:/mounted/v3_params:ro
+      - ../../v2_单飞控精准空投/仿真测试/run_comparison.py:/sim/run_comparison.py:ro
+      - ../../v2_单飞控精准空投/仿真测试/legacy_stc32g.py:/sim/legacy_stc32g.py:ro
+      - ../../v2_单飞控精准空投/仿真测试/mc_runner.py:/sim/mc_runner.py:ro
+      - ../../v2_单飞控精准空投/仿真测试/plot_mc_report.py:/sim/plot_mc_report.py:ro
+      - ../../v2_单飞控精准空投/仿真测试/仿真结果/200组蒙特卡洛配对:/mounted/v2_mc200:ro
+      - ./mc_v3_blind500.py:/sim/mc_v3_blind500.py:ro
+      - ./plot_v3_blind500.py:/sim/plot_v3_blind500.py:ro
+      - ./500组盲测结果:/sim/results_v3
+    environment:
+      - MC_CASES=500
+      - MC_WORKERS=18
+      - MC_SPEEDUP=10
+      - MC_SEED=20270999
+    command: ["python", "/sim/mc_v3_blind500.py"]
+    stdin_open: true
+    tty: true

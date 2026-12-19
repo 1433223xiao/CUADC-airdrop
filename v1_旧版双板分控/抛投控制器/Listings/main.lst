@@ -1,0 +1,253 @@
+C251 COMPILER V5.60.0,  main                                                               04/10/25  17:40:49  PAGE 1   
+
+
+C251 COMPILER V5.60.0, COMPILATION OF MODULE main
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: C:\Keil_v5\C251\BIN\C251.EXE main.c XSMALL BROWSE DEBUG PRINT(.\Listings\main.lst) TABS(2) OBJECT(.
+                    -\Objects\main.obj) 
+
+stmt  level    source
+
+    1          /*-----Å×Í¶¿ØÖÆÆ÷------------------------------------------------------------*/
+    2          /* --- Ö÷¿ØSTC32G12K128 ------------------------------------------------*/
+    3          /* --- Ö÷Æµ£º35MHZ-------------------------------*/
+    4          /* --- Ê±¼ä£º2025¡¢9 ----------------------------------------*/
+    5          
+    6          /*---------------------------------------------------------------------*/
+    7          
+    8          #include  "config.h"
+    9          #include  "SYS_config.h"
+   10          #include  "STC32G_GPIO.h"
+   11          #include  "STC32G_UART.h"
+   12          #include  "STC32G_NVIC.h"
+   13          #include  "STC32G_Delay.h"
+   14          #include  "STC32G_Switch.h"
+   15          #include  "STC32G_EEPROM.h"
+   16          #include  "STC32G_Timer.h"
+   17          #include "STC32G_DMA.h"
+   18          #include  "Task_allocation.h"
+   19          #include  "math.h"
+   20          #include  "Communication.h"
+   21          #include  "Base.h"
+   22          #include  "SYS_Data.h"
+   23          #include  "GPS.h"
+   24          #include  "SBUS.h"
+   25          #include  "SPL06.h"
+   26          #include  "stc32_stc8_usb.h"
+   27          #include  "Data_processing.h"
+   28          /*************  ¹¦ÄÜËµÃ÷  **************
+   29          
+   30          
+   31          ËµÃ÷:IIC½Ó¿ÚÁ¬½ÓÆøÑ¹¼ÆºÍ¿ÕËÙ¼Æ
+   32          ´®¿Ú1Ê¹ÓÃUSB-CDCÓëÉÏÎ»»úÍ¨Ñ¶
+   33          ´®¿Ú2£ºÊý´«
+   34          ´®¿Ú3£ºSBUS
+   35          ´®¿Ú4£ºGPS
+   36          
+   37          ÏÂÔØÊ±, Ñ¡ÔñÊ±ÖÓ 35MHz (¿ÉÒÔÔÚÅäÖÃÎÄ¼þ"config.h"ÖÐÐÞ¸Ä).
+   38          
+   39          ******************************************/
+   40          
+   41          /*************  ±¾µØ³£Á¿ÉùÃ÷  **************/
+   42          
+   43          /*************  ±¾µØ±äÁ¿ÉùÃ÷  **************/
+   44          
+   45          /**********************×Ô¶¨Òåº¯ÊýÉùÃ÷****************/
+   46          
+   47          //ÉèÖÃÈÎÎñÖÜÆÚÊ±¼ä£¬£¨m£ºÈÎÎñºÅ£¬t£ºÈÎÎñÖÜÆÚÊ±¼ä1~1000ms,h:ÆäÊµÆ«²îÊ±¼ä£º0~125£©
+   48          void Set_task_cycle(u8 m,u16 t,u8 h);
+   49          
+   50          void WaitCan1Send(u8 i);
+   51          //PWMÂö³å·­×ª
+   52          void PWM_TT(u8 m);
+   53          /*************  Íâ²¿º¯ÊýºÍ±äÁ¿ÉùÃ÷ *****************/
+   54          
+   55          /**********************************************/
+   56          
+   57          /*****Êý¾Ý³õÊ¼»¯********/
+   58          /*****Êý¾Ý³õÊ¼»¯********/
+C251 COMPILER V5.60.0,  main                                                               04/10/25  17:40:49  PAGE 2   
+
+   59          void Data_Init(void)
+   60          {
+   61   1        SYSDataRead();//ÏµÍ³Êý¾Ý¶ÁÈ¡  
+   62   1          /*****************************/
+   63   1         //ÉèÖÃ³õÊ¼»¯Æ«²î´í¿ªÈÎÎñÔËÐÐÖÜÆÚ
+   64   1        //ÈÎÎñÊ±¼äÖÜÆÚ¹æ»®
+   65   1        Set_task_cycle(0,10 ,  0);    //ÈÎÎñ0£ºÖ÷´®¿Ú_ÉÏÎ»»úÊý¾Ý´¦Àí
+   66   1        Set_task_cycle(1,5,   1);   //ÈÎÎñ1£º´®¿Ú2_Êý´«Êý¾Ý´¦Àí 
+   67   1        Set_task_cycle(2,5 ,  2);   //ÈÎÎñ2£º´®¿Ú3_GPSÊý¾Ý´¦Àí  
+   68   1        Set_task_cycle(3,3 ,  0);   //ÈÎÎñ3£º´®¿Ú4_SUBSÊý¾Ý´¦Àí  
+   69   1        Set_task_cycle(4,50,   4);    //ÈÎÎñ4£ºÆøÑ¹¸ß¶È¶ÁÈ¡ 
+   70   1        Set_task_cycle(5,50,  5);   //ÈÎÎñ5£ºÖ÷´®¿Ú&´®¿Ú2Êý¾Ý·¢ËÍ  
+   71   1        Set_task_cycle(6,50,  6);   //ÈÎÎñ6£º Å×Í¶¾àÀë¼ÆËã
+   72   1        Set_task_cycle(7,50 , 7);   //ÈÎÎñ7£º Å×Í¶µã×ø±ê¼ÆËã
+   73   1        Set_task_cycle(8,200, 8);   //ÈÎÎñ8£º Å×Í¶µãºÍÄ¿±êµã¾àÀë¼ÆËã
+   74   1        Set_task_cycle(9,100,  9);    //ÈÎÎñ9£º ¸´Î»°´Å¥
+   75   1      
+   76   1        IRC48MCR = 0x80;
+   77   1        while (!(IRC48MCR & 0x01));
+   78   1        USBCLK = 0x00;
+   79   1        USBCON = 0x90;
+   80   1        usb_init();                                     //USB CDC ½Ó¿ÚÅäÖÃ
+   81   1        //while (DeviceState != DEVSTATE_CONFIGURED);     //µÈ´ýUSBÍê³ÉÅäÖÃ
+   82   1        IE2 |= 0x80;    
+   83   1        //Ê¹ÄÜUSBÖÐ¶Ï
+   84   1        
+   85   1        
+   86   1        
+   87   1        GPS_Speed=0;
+   88   1        GPS_HDG=0;
+   89   1        Target_Alt=0;
+   90   1        
+   91   1        GPS_lon=1064522940;
+   92   1        GPS_Lat=295823460;
+   93   1      }
+   94          
+   95          /***********************************/
+   96          void main(void)
+   97          {
+   98   1        P_SW2 |= 0x80;
+   99   1        WTST = 0;   //ÉèÖÃ³ÌÐòÖ¸ÁîÑÓÊ±²ÎÊý£¬¸³ÖµÎª0¿É½«CPUÖ´ÐÐÖ¸ÁîµÄËÙ¶ÈÉèÖÃÎª×î¿ì
+  100   1        EAXSFR();   //À©Õ¹SFR(XFR)·ÃÎÊÊ¹ÄÜ
+  101   1        CKCON = 0; //Ìá¸ß·ÃÎÊXRAMËÙ¶È
+  102   1      
+  103   1        GPIO_config();//IO¿Ú³õÊ¼»¯
+  104   1        UART_config();//´®¿Ú³õÊ¼»¯
+  105   1        I2C_config();
+  106   1        Timer_config();
+  107   1        
+  108   1        DMA_config(); 
+  109   1        DmaTx2Flag = 0;
+  110   1        Data_Init();
+  111   1        spl06_init();
+  112   1      
+  113   1        //ÆøÑ¹¼Æ³õÊ¼»¯
+  114   1        delay_ms(50);
+  115   1        SPLo6_CTRL();
+  116   1      
+  117   1        Air_Altitude_Rest();//ÖØÖÃÆð·É¸ß¶È
+  118   1        
+  119   1        /* Æô¶¯²âÁ¿ */
+  120   1        SPLo6_CTRL();
+  121   1        EA = 1;
+  122   1        LED1=0;
+  123   1        LED2=0; 
+  124   1        //Ö÷Ñ­»·
+C251 COMPILER V5.60.0,  main                                                               04/10/25  17:40:49  PAGE 3   
+
+  125   1        while (1)
+  126   1        { 
+  127   2          Task_Allocation();
+  128   2          
+  129   2        }
+  130   1      }
+  131          
+  132          /************************************************
+  133          º¯Êý¹¦ÄÜ£ºUSB-CDC´®¿Ú½ÓÊÕÊý¾ÝµÄ»Øµ÷º¯Êý
+  134          º¯ÊýÃèÊö£º»Øµ÷º¯ÊýÓÉUSBÖÐ¶ÏÔÚ½ÓÊÕµ½´®¿ÚÊý¾ÝÊ±×Ô¶¯µ÷ÓÃ
+  135                    »Øµ÷º¯Êý´¦ÀíÍê³É´®¿ÚÊý¾ÝºóÐèÒª·µ»Ø1
+  136          º¯Êý·µ»Ø£º·µ»Ø1£ºUSBÖÐ¶Ï·þÎñ³ÌÐò×Ô¶¯Íê³ÉºóÐøµÄÊÕÎ²¹¤×÷
+  137                    ·µ»Ø0£ºUSB»áÔÝÍ£½ÓÊÕ´®¿ÚÊý¾Ý£¬Ö±µ½ÓÃ»§×ÔÐÐµ÷ÓÃ
+  138                           usb_OUT_done()º¯ÊýºóUSB²Å»áÖØÐÂ»Ö¸´½ÓÊÕÊý¾Ý
+  139          ×¢ÒâÊÂÏî£ºµ±º¯Êý·µ»Ø1Ê±ÓÃ»§ÎÞÐèµ÷ÓÃusb_OUT_done()
+  140                    Ö»ÓÐ·µ»Ø0Ê±²ÅÐèÒªµ÷ÓÃusb_OUT_done()½øÐÐÊÖ¶¯ÊÕÎ²
+  141                    Ç¿ÁÒ½¨Òéusb_OUT_callback·µ»Ø1
+  142          ************************************************/
+  143          BOOL usb_OUT_callback()
+  144          {
+  145   1          //USB_SendData(UsbOutBuffer,OutNumber);           //·¢ËÍÊý¾Ý»º³åÇø£¬³¤¶È£¨½ÓÊÕÊý¾ÝÔ­Ñù·µ»Ø, ÓÃÓÚ²âÊÔ£
+             -©
+  146   1          
+  147   1          return 1;
+  148   1      }
+  149          
+  150          void Timer0_ISR_Handler (void) interrupt TMR0_VECTOR    //½øÖÐ¶ÏÊ±ÒÑ¾­Çå³ý±êÖ¾
+  151          {
+  152   1        switch( OUT_NO )
+  153   1        {
+  154   2          case 0:
+  155   2             PWM_TT(0);
+  156   2             OUT_CH1=1;
+  157   2             OUT_NO=1;
+  158   2             break;
+  159   2          case 1:
+  160   2             OUT_CH1=0;     
+  161   2             PWM_TT(1);
+  162   2             OUT_NO=2;
+  163   2             OUT_CH2=1;
+  164   2             break;
+  165   2          case 2: 
+  166   2             OUT_CH2=0;
+  167   2             TR0=0;
+  168   2             OUT_NO=0;
+  169   2             break; 
+  170   2          
+  171   2        }
+  172   1      }
+  173          /*******¶¨Ê±Æ÷1£¬1000HZ»ù×¼¶¨Ê±Æ÷******************/
+  174          void Timer1_ISR_Handler (void) interrupt TMR1_VECTOR    //½øÖÐ¶ÏÊ±ÒÑ¾­Çå³ý±êÖ¾
+  175          {
+  176   1        u8 i;
+  177   1          //50HZPWM¼ÆÊ±
+  178   1        if(PWM_OUT_count>19)//20ms¼ÆÊ±
+  179   1        {
+  180   2          PWM_OUT_count=0;
+  181   2          TH0=((65536-2000)>> 8) & 0xff;
+  182   2          TL0=(65536-2000) & 0xff;
+  183   2          TR0=1;//´ò¿ª¶¨Ê±Æ÷0
+  184   2          OUT_NO=0;
+  185   2        }
+  186   1        PWM_OUT_count+=1;
+  187   1        //ÈÎÎñ¼ÆÊ±Æ÷
+  188   1        for(i=0;i<10;i++)
+  189   1        {
+C251 COMPILER V5.60.0,  main                                                               04/10/25  17:40:49  PAGE 4   
+
+  190   2          if(task_TimerCount[i]<1)
+  191   2          {
+  192   3             task_Mark[i]=1;
+  193   3             task_TimerCount[i]=task_TNumber[i];      
+  194   3          }
+  195   2          task_TimerCount[i]-=1;
+  196   2        }     
+  197   1      }
+  198          //ÉèÖÃÈÎÎñÖÜÆÚÊ±¼ä£¬£¨m£ºÈÎÎñºÅ£¬t£ºÈÎÎñÖÜÆÚÊ±¼ä1~1000ms,h:ÆäÊµÆ«²îÊ±¼ä£º0~125£©
+  199          void Set_task_cycle(u8 m,u16 t,u8 h)
+  200          {
+  201   1        task_TNumber[m]=t;//ÈÎÎñ0¼ÆÊ±Êý£¬*1ms
+  202   1        task_TimerCount[m]=h;
+  203   1        task_Mark[m]=0;
+  204   1      }
+  205          //PWMÂö³å·­×ª
+  206          void PWM_TT(u8 m)
+  207          {
+  208   1        TR0=0;
+  209   1        TH0=((65536-PWM_OUT[m])>> 8) & 0xff;
+  210   1        TL0=(65536-PWM_OUT[m]) & 0xff;
+  211   1        TR0=1;  
+  212   1      }
+
+
+Module Information          Static   Overlayable
+------------------------------------------------
+  code size            =       528     ------
+  ecode size           =    ------     ------
+  data size            =    ------     ------
+  idata size           =    ------     ------
+  pdata size           =    ------     ------
+  xdata size           =    ------     ------
+  xdata-const size     =    ------     ------
+  edata size           =    ------     ------
+  bit size             =    ------     ------
+  ebit size            =    ------     ------
+  bitaddressable size  =    ------     ------
+  ebitaddressable size =    ------     ------
+  far data size        =    ------     ------
+  huge data size       =    ------     ------
+  const size           =    ------     ------
+  hconst size          =    ------     ------
+End of Module Information.
+
+
+C251 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

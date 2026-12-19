@@ -1,0 +1,57 @@
+C251 COMPILER V5.60.0,  Task04                                                             04/10/25  17:40:50  PAGE 1   
+
+
+C251 COMPILER V5.60.0, COMPILATION OF MODULE Task04
+OBJECT MODULE PLACED IN .\Objects\Task04.obj
+COMPILER INVOKED BY: C:\Keil_v5\C251\BIN\C251.EXE Task04.c XSMALL BROWSE DEBUG PRINT(.\Listings\Task04.lst) TABS(2) OBJE
+                    -CT(.\Objects\Task04.obj) 
+
+stmt  level    source
+
+    1          
+    2          /* Task04 任务04文件        */
+    3          /*---------------------------------------------------------------------*/
+    4          
+    5          #include  "Task04.h"
+    6          #include  "STC32G_UART.h"
+    7          #include  "SYS_config.h"
+    8          #include  "SYS_Data.h"
+    9          #include  "SPL06.h"
+   10          
+   11          
+   12          /*///////////////任务4：/////////
+   13          功能:
+   14          运行时间间隔：  ms
+   15                 频率 ：  HZ
+   16          时间轴偏移  ：  ms
+   17          *//////////////////////////////
+   18          void TASK_04(void)
+   19          {
+   20   1        Altitude_BAR=Spl06_get_Altitude()-AL_T0;//获取高度0.01m 
+   21   1        Altitude=Altitude_BAR/10;//飞机高度*0.1m
+   22   1        SPLo6_CTRL(); //气压计启动测量  
+   23   1      }
+
+
+Module Information          Static   Overlayable
+------------------------------------------------
+  code size            =        42     ------
+  ecode size           =    ------     ------
+  data size            =    ------     ------
+  idata size           =    ------     ------
+  pdata size           =    ------     ------
+  xdata size           =    ------     ------
+  xdata-const size     =    ------     ------
+  edata size           =    ------     ------
+  bit size             =    ------     ------
+  ebit size            =    ------     ------
+  bitaddressable size  =    ------     ------
+  ebitaddressable size =    ------     ------
+  far data size        =    ------     ------
+  huge data size       =    ------     ------
+  const size           =    ------     ------
+  hconst size          =    ------     ------
+End of Module Information.
+
+
+C251 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

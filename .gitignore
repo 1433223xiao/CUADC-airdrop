@@ -1,0 +1,12 @@
+# Windows / Office 临时文件
+desktop.ini
+Thumbs.db
+~$*
+*.tmp
+
+# 本地仿真复现输出与离线镜像包
+v2_单飞控精准空投/仿真测试/repro_test/
+*.tar
+
+# 超出 GitHub 单文件 100MB 上限的大型三维模型压缩包（暂不上传）
+共用资产/机头迭代v2.2 (3).zip

@@ -1,0 +1,96 @@
+C251 COMPILER V5.60.0,  Task02                                                             04/10/25  17:40:50  PAGE 1   
+
+
+C251 COMPILER V5.60.0, COMPILATION OF MODULE Task02
+OBJECT MODULE PLACED IN .\Objects\Task02.obj
+COMPILER INVOKED BY: C:\Keil_v5\C251\BIN\C251.EXE Task02.c XSMALL BROWSE DEBUG PRINT(.\Listings\Task02.lst) TABS(2) OBJE
+                    -CT(.\Objects\Task02.obj) 
+
+stmt  level    source
+
+    1          
+    2          /* Task02 任务02文件        */
+    3          /*---------------------------------------------------------------------*/
+    4          
+    5          #include  "Task02.h"
+    6          #include  "SYS_Data.h"
+    7          #include  "Communication.h"
+    8          #include  "SYS_config.h"
+    9          #include  "GPS.h"
+   10          #include  "STC32G_UART.h"
+   11          
+   12          /*///////////////任务2：/////////
+   13          功能:串口3 接受处理GPS数据    100HZ 
+   14          运行时间间隔：      10ms
+   15                 频率 ：     100HZ
+   16          时间轴偏移  ：       ms
+   17          *//////////////////////////////
+   18          void TASK_02(void)
+   19          {
+   20   1      if(COM3.RX_TimeOut > 0)   //超时计数,接收到数据
+   21   1        {
+   22   2          COM3.RX_TimeOut=0;
+   23   2          UA3_RX_stopCount=0;
+   24   2          UA3_RX_stop=0;        
+   25   2        }
+   26   1        else//未接收到数据
+   27   1        {
+   28   2          UA3_RX_stopCount+=1;
+   29   2          if(UA3_RX_stopCount>2)
+   30   2          {
+   31   3            
+   32   3            UA3_RX_stopCount=3;
+   33   3            if(UA3_RX_stop==0)//判断是否刚结束
+   34   3            {   
+   35   4                  
+   36   4              GPS_RX(COM3.RX_Cnt,RX3_Buffer);//GPS数据拆分                      
+   37   4              COM3.RX_Cnt = 0;    
+   38   4             
+   39   4             }  
+   40   3            UA3_RX_stop=1;//单帧数据接收结束      
+   41   3             //*/
+   42   3            /*
+   43   3             for(i=0;i<160;i++)
+   44   3             Dma_UART1_Buffer[i]=0;
+   45   3             for(i=0;i<COM3.RX_Cnt;i++)
+   46   3               Dma_UART1_Buffer[i] =RX3_Buffer[i];
+   47   3             Dma_UART1_Buffer[COM3.RX_Cnt]=0x0D;
+   48   3             Dma_UART1_Buffer[COM3.RX_Cnt+1]=0x0A;
+   49   3                  
+   50   3             COM3.RX_Cnt = 0;
+   51   3             DmaTx1Flag = 0;
+   52   3             DmaRx1Flag = 0;
+   53   3             DMA_UR1T_TRIG(); //重新触发UART1发送功能
+   54   3            //*/
+   55   3                  
+   56   3            }
+   57   2                      
+   58   2          }             
+C251 COMPILER V5.60.0,  Task02                                                             04/10/25  17:40:50  PAGE 2   
+
+   59   1        
+   60   1      }
+
+
+Module Information          Static   Overlayable
+------------------------------------------------
+  code size            =        70     ------
+  ecode size           =    ------     ------
+  data size            =    ------     ------
+  idata size           =    ------     ------
+  pdata size           =    ------     ------
+  xdata size           =    ------     ------
+  xdata-const size     =    ------     ------
+  edata size           =    ------     ------
+  bit size             =    ------     ------
+  ebit size            =    ------     ------
+  bitaddressable size  =    ------     ------
+  ebitaddressable size =    ------     ------
+  far data size        =    ------     ------
+  huge data size       =    ------     ------
+  const size           =    ------     ------
+  hconst size          =    ------     ------
+End of Module Information.
+
+
+C251 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

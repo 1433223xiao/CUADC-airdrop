@@ -1,0 +1,56 @@
+C251 COMPILER V5.60.0,  Task07                                                             04/10/25  17:40:51  PAGE 1   
+
+
+C251 COMPILER V5.60.0, COMPILATION OF MODULE Task07
+OBJECT MODULE PLACED IN .\Objects\Task07.obj
+COMPILER INVOKED BY: C:\Keil_v5\C251\BIN\C251.EXE Task07.c XSMALL BROWSE DEBUG PRINT(.\Listings\Task07.lst) TABS(2) OBJE
+                    -CT(.\Objects\Task07.obj) 
+
+stmt  level    source
+
+    1          
+    2          /* Task07 任务07文件        */
+    3          /*---------------------------------------------------------------------*/
+    4          
+    5          #include  "Task07.h"
+    6          #include  "SYS_Data.h"
+    7          #include  "SYS_config.h"
+    8          #include  "GPS.h"
+    9          /*///////////////任务7：/////////
+   10          功能:计算2
+   11          运行时间间隔：     10ms
+   12                 频率 ：     100HZ
+   13          时间轴偏移  ：    0ms
+   14          *//////////////////////////////
+   15          void TASK_07(void)
+   16          {
+   17   1          //开始执行数据计算
+   18   1      
+   19   1        //计算目标点到飞机的距离及航向角
+   20   1          GPS_PointCalculate(&GPSC_TargetPoint,Target_lon,Target_lat,gps_Down.Lon,gps_Down.Lat);
+   21   1        
+   22   1      }
+
+
+Module Information          Static   Overlayable
+------------------------------------------------
+  code size            =        35     ------
+  ecode size           =    ------     ------
+  data size            =    ------     ------
+  idata size           =    ------     ------
+  pdata size           =    ------     ------
+  xdata size           =    ------     ------
+  xdata-const size     =    ------     ------
+  edata size           =    ------     ------
+  bit size             =    ------     ------
+  ebit size            =    ------     ------
+  bitaddressable size  =    ------     ------
+  ebitaddressable size =    ------     ------
+  far data size        =    ------     ------
+  huge data size       =    ------     ------
+  const size           =    ------     ------
+  hconst size          =    ------     ------
+End of Module Information.
+
+
+C251 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

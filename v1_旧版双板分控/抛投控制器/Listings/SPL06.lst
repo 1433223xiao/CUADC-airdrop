@@ -1,0 +1,263 @@
+C251 COMPILER V5.60.0,  SPL06                                                              04/10/25  17:40:55  PAGE 1   
+
+
+C251 COMPILER V5.60.0, COMPILATION OF MODULE SPL06
+OBJECT MODULE PLACED IN .\Objects\SPL06.obj
+COMPILER INVOKED BY: C:\Keil_v5\C251\BIN\C251.EXE SPL06.c XSMALL BROWSE DEBUG PRINT(.\Listings\SPL06.lst) TABS(2) OBJECT
+                    -(.\Objects\SPL06.obj) 
+
+stmt  level    source
+
+    1          /* --- SPL06-001气压计数据处理---------------------------------------*/
+    2          /* ---  --- SPL06.c---------------------*/
+    3          /* --- ------------------------*/
+    4          /* -----------------------------------------------*/
+    5          /* ---  ---------------------------------------*/
+    6          
+    7          
+    8          #include  "SPL06.h"
+    9          #include  "STC32G_I2C.h"
+   10          #include  "STC32G_Delay.h"
+   11          #include  "SYS_Data.h"
+   12          
+   13          long AL_T0=0;//起飞时高度
+   14          static float _kT, _kP;
+   15          int16 _c0, _c1, _c01,_c11, _c20, _c21, _c30;
+   16          int32 _c10, _c00;
+   17          spl06_result_t spl06_result;
+   18          
+   19            
+   20          //SPL06气压参数配置
+   21          void Spl06_pressure_config(u8 rate, u8 oversampling)
+   22          {
+   23   1          u8 regval = 0;
+   24   1          u8 send_data[2];
+   25   1          SLAW=0xEE;//SPL06地址
+   26   1          SLAR=0xEF;
+   27   1          switch(oversampling)
+   28   1          {
+   29   2              case PM_PRC_1:   _kP = 524288;  break;
+   30   2              case PM_PRC_2:   _kP = 1572864; break;
+   31   2              case PM_PRC_4:   _kP = 3670016; break;
+   32   2              case PM_PRC_8:   _kP = 7864320; break;
+   33   2              case PM_PRC_16:  _kP = 253952;  break;
+   34   2              case PM_PRC_32:  _kP = 516096;  break;
+   35   2              case PM_PRC_64:  _kP = 1040384; break;
+   36   2              case PM_PRC_128: _kP = 2088960; break;
+   37   2              default: break;
+   38   2          }
+   39   1      
+   40   1          regval = rate | oversampling;
+   41   1          send_data[0]=regval;  
+   42   1          I2C_WriteNbyte(SP06_PSR_CFG, send_data, 1); 
+   43   1      
+   44   1          if(oversampling > PM_PRC_8)
+   45   1          {
+   46   2              send_data[0]=regval;  
+   47   2              I2C_WriteNbyte(SP06_CFG_REG, send_data, 1); 
+   48   2              regval |= SPL06_CFG_P_SHIFT;
+   49   2              send_data[0]=regval;  
+   50   2              I2C_WriteNbyte(SP06_CFG_REG, send_data, 1);     
+   51   2          }
+   52   1      }
+   53          //SPL06温度参数配置
+   54          static void Spl06_temperature_config(u8 rate, u8 oversampling)
+   55          {
+   56   1          u8 regval = 0;
+   57   1          u8 send_data[2];
+   58   1          SLAW=0xEE;//SPL06地址
+C251 COMPILER V5.60.0,  SPL06                                                              04/10/25  17:40:55  PAGE 2   
+
+   59   1          SLAR=0xEF;
+   60   1          switch(oversampling)
+   61   1          {
+   62   2              case TMP_PRC_1:   _kT = 524288;  break;
+   63   2              case TMP_PRC_2:   _kT = 1572864; break;
+   64   2              case TMP_PRC_4:   _kT = 3670016; break;
+   65   2              case TMP_PRC_8:   _kT = 7864320; break;
+   66   2              case TMP_PRC_16:  _kT = 253952;  break;
+   67   2              case TMP_PRC_32:  _kT = 516096;  break;
+   68   2              case TMP_PRC_64:  _kT = 1040384; break;
+   69   2              case TMP_PRC_128: _kT = 2088960; break;
+   70   2              default: break;
+   71   2          }
+   72   1          
+   73   1          regval = rate | oversampling | 0x80;
+   74   1          send_data[0]=regval;  
+   75   1          I2C_WriteNbyte(SP06_TMP_CFG, send_data, 1);
+   76   1            
+   77   1          if(oversampling > PM_PRC_8)
+   78   1          {
+   79   2            send_data[0]=regval;  
+   80   2            I2C_WriteNbyte(SP06_CFG_REG, send_data, 1);
+   81   2            regval |= SPL06_CFG_T_SHIFT;
+   82   2            send_data[0]=regval;  
+   83   2            I2C_WriteNbyte(SP06_CFG_REG, send_data, 1);     
+   84   2          }
+   85   1      }
+   86          
+   87          int spl06_init()
+   88          {
+   89   1          u8 regval = 0;
+   90   1          u8 send_data[2];
+   91   1          u8 Read_data[18];
+   92   1          SLAW=0xEE;//SPL06地址
+   93   1          SLAR=0xEF;
+   94   1         
+   95   1          regval = 0x89;  
+   96   1          send_data[0]=regval;  
+   97   1          I2C_WriteNbyte(SP06_RESET, send_data, 1);
+   98   1          
+   99   1          I2C_ReadNbyte(SP06_ID, Read_data, 1);
+  100   1          regval =Read_data[0];
+  101   1          
+  102   1          if (0x10 != regval)
+  103   1          {
+  104   2              return -1;
+  105   2          }
+  106   1          
+  107   1          delay_ms(50);
+  108   1          I2C_ReadNbyte(SP06_COEF, Read_data, 18);
+  109   1          _c0 = ((int16)Read_data[0] << 4) | ((Read_data[1] & 0xF0) >> 4);
+  110   1          _c0 = (_c0 & 0x0800) ? (0xF000 | _c0) : _c0;
+  111   1          _c1 = ((int16)(Read_data[1] & 0x0F) << 8) | Read_data[2];
+  112   1          _c1 = (_c1 & 0x0800) ? (0xF000 | _c1) : _c1;
+  113   1          _c00 = ((int32)Read_data[3] << 12) | ((uint32)Read_data[4] << 4 ) | (Read_data[5] >> 4);
+  114   1          _c00 = (_c00 & 0x080000) ? (0xFFF00000 | _c00) : _c00;
+  115   1          _c10 = ((int32)(Read_data[5] & 0x0F) << 16) | ((uint32)Read_data[6] << 8) | Read_data[7];
+  116   1          _c10 = (_c10 & 0x080000) ? (0xFFF00000 | _c10) : _c10;
+  117   1          _c01 = ((int16)Read_data[8] << 8)  | Read_data[9];
+  118   1          _c11 = ((int16)Read_data[10] << 8) | Read_data[11];
+  119   1          _c20 = ((int16)Read_data[12] << 8) | Read_data[13];
+  120   1          _c21 = ((int16)Read_data[14] << 8) | Read_data[15];
+  121   1          _c30 = ((int16)Read_data[16] << 8) | Read_data[17];
+  122   1          
+  123   1          Spl06_pressure_config(PM_RATE_4, PM_PRC_4);
+  124   1          Spl06_temperature_config(TMP_RATE_1, TMP_PRC_1);
+C251 COMPILER V5.60.0,  SPL06                                                              04/10/25  17:40:55  PAGE 3   
+
+  125   1          
+  126   1          /* 启动测量 */
+  127   1          send_data[0]= MEAS_CTRL_ContinuousPressTemp;    
+  128   1          I2C_WriteNbyte(SP06_MEAS_CFG, send_data, 1);      
+  129   1          return 0;
+  130   1      }
+  131          
+  132          void spl06_get_raw_data(spl06_result_t *p_res)
+  133          {
+  134   1          u8 regval[3] = {0};
+  135   1          SLAW=0xEE;//SPL06地址
+  136   1          SLAR=0xEF; 
+  137   1          I2C_ReadNbyte(SP06_PSR_B2, regval, 3);
+  138   1            
+  139   1          p_res->Praw = (int32)regval[0] << 16 | (int32)regval[1] << 8 | regval[2];
+  140   1          p_res->Praw = (p_res->Praw & 0x00800000) ? (0xFF000000 | p_res->Praw) : p_res->Praw;
+  141   1          
+  142   1          I2C_ReadNbyte(SP06_TMP_B2, regval, 3);
+  143   1          p_res->Traw = (int32)regval[0] << 16 | (int32)regval[1] << 8 | regval[2];
+  144   1          p_res->Traw = (p_res->Traw & 0x00800000) ? (0xFF000000 | p_res->Traw) : p_res->Traw;
+  145   1      }
+  146          /* 启动测量 */
+  147          void SPLo6_CTRL(void)
+  148          {
+  149   1          u8 send_data[2];
+  150   1          SLAW=0xEE;//SPL06地址
+  151   1          SLAR=0xEF;
+  152   1          send_data[0]= MEAS_CTRL_ContinuousPressTemp;    
+  153   1          I2C_WriteNbyte(SP06_MEAS_CFG, send_data, 1);  
+  154   1      }
+  155          void spl06_get_result(spl06_result_t *p_res)
+  156          {
+  157   1      
+  158   1          float Praw_sc = p_res->Praw / _kP;
+  159   1          float Traw_sc = p_res->Traw / _kT;
+  160   1        
+  161   1          spl06_get_raw_data(p_res);
+  162   1          p_res->Pcomp = _c00 + Praw_sc * (_c10 + Praw_sc * (_c20 + Praw_sc * _c30))+ Traw_sc * _c01+ Traw_sc *
+             - Praw_sc * (_c11 + Praw_sc * _c21);
+  163   1          
+  164   1          p_res->Tcomp = _c0 * 0.5 + _c1 * Traw_sc;
+  165   1      }
+  166          //获取高度0.01m
+  167          float Spl06_get_Altitude(void)
+  168          {
+  169   1        float AL_r;
+  170   1        //读取数据
+  171   1        spl06_get_result(&spl06_result);
+  172   1            
+  173   1      
+  174   1        AL_r=spl06_result.Pcomp;//-AL_T0; 
+  175   1        Air_Pressure=AL_r;//记录当前气压值
+  176   1        
+  177   1        AL_r=(101325-AL_r)*8.5;//0.01m
+  178   1        return AL_r;  
+  179   1      }
+  180          //重置气压高度计
+  181          void Air_Altitude_Rest(void)
+  182          {
+  183   1        float air_R[10];
+  184   1        u8 i;
+  185   1        //先测量5次舍弃
+  186   1        for(i=0;i<5;i++)
+  187   1        {
+  188   2          Spl06_get_Altitude();
+  189   2          SPLo6_CTRL();
+C251 COMPILER V5.60.0,  SPL06                                                              04/10/25  17:40:55  PAGE 4   
+
+  190   2          delay_ms(100);
+  191   2        }
+  192   1        //再测量5次求中位数
+  193   1        for(i=0;i<5;i++)
+  194   1        {
+  195   2          air_R[i]=Spl06_get_Altitude();
+  196   2          SPLo6_CTRL();
+  197   2          delay_ms(100);
+  198   2        }
+  199   1         AL_T0=Median_filtering(5 ,air_R);
+  200   1      }
+  201          //中值滤波算法
+  202          //
+  203          long Median_filtering(u8 n ,float *Sdata)
+  204          {
+  205   1        u8 i,k;
+  206   1        float D_OUT,D_L;
+  207   1        for(k=0;k<n-1;k++)
+  208   1        {
+  209   2          for(i=0;i<n-1;i++)
+  210   2          {
+  211   3            //由大到小排
+  212   3            if(Sdata[i]<Sdata[i+1])//判断大小
+  213   3            {
+  214   4               D_L=Sdata[i];        //暂存
+  215   4               Sdata[i]=Sdata[i+1]; //对调位置
+  216   4               Sdata[i+1]=D_L;      //对调位置
+  217   4            }
+  218   3           }
+  219   2        }
+  220   1        D_OUT=Sdata[(n-1)/2];//输出中值
+  221   1        return D_OUT;
+  222   1      }
+
+
+Module Information          Static   Overlayable
+------------------------------------------------
+  code size            =      1570     ------
+  ecode size           =    ------     ------
+  data size            =    ------     ------
+  idata size           =    ------     ------
+  pdata size           =    ------     ------
+  xdata size           =    ------     ------
+  xdata-const size     =    ------     ------
+  edata size           =        50         77
+  bit size             =    ------     ------
+  ebit size            =    ------     ------
+  bitaddressable size  =    ------     ------
+  ebitaddressable size =    ------     ------
+  far data size        =    ------     ------
+  huge data size       =    ------     ------
+  const size           =    ------     ------
+  hconst size          =        11     ------
+End of Module Information.
+
+
+C251 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

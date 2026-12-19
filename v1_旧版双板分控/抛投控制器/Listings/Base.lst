@@ -1,0 +1,188 @@
+C251 COMPILER V5.60.0,  Base                                                               04/10/25  17:40:54  PAGE 1   
+
+
+C251 COMPILER V5.60.0, COMPILATION OF MODULE Base
+OBJECT MODULE PLACED IN .\Objects\Base.obj
+COMPILER INVOKED BY: C:\Keil_v5\C251\BIN\C251.EXE Base.c XSMALL BROWSE DEBUG PRINT(.\Listings\Base.lst) TABS(2) OBJECT(.
+                    -\Objects\Base.obj) 
+
+stmt  level    source
+
+    1          
+    2          /* Base        */
+    3          /*---------------------------------------------------------------------*/
+    4          
+    5          #include  "Base.h"
+    6          
+    7          
+    8          //和校验
+    9          u8 sum_check(u8 m,u8 *Udata)//和校验
+   10          {
+   11   1        u8 i,sum;
+   12   1        sum=0;
+   13   1        for(i=0;i<m;i++)
+   14   1          sum+=Udata[i];
+   15   1        return sum; 
+   16   1      }
+   17          u8 SUM_CRC8(u8 len,u8* Udata) 
+   18          {
+   19   1          u8 i;
+   20   1          u8 crc = 0x00;
+   21   1          for(i=1;i<len;i++)
+   22   1          {
+   23   2             crc ^= Udata[i]; 
+   24   2           }
+   25   1          return crc;
+   26   1      }
+   27          //获得字节第nbit=1或0
+   28          /****n=0~7；
+   29          *////////////
+   30          bit get_byte_n(u8 byte,u8 n)
+   31          {
+   32   1        bit B;
+   33   1        switch(n)
+   34   1        {
+   35   2          case 0:
+   36   2            B=byte & 0x01;
+   37   2          break;
+   38   2          case 1:
+   39   2            B=byte & 0x02;
+   40   2          break;
+   41   2          case 2:
+   42   2            B=byte & 0x04;
+   43   2          break;
+   44   2          case 3:
+   45   2            B=byte & 0x08;
+   46   2          break;
+   47   2          case 4:
+   48   2            B=byte & 0x10;
+   49   2          break;
+   50   2          case 5:
+   51   2            B=byte & 0x20;
+   52   2          break;
+   53   2          case 6:
+   54   2            B=byte & 0x40;
+   55   2          break;
+   56   2          case 7:
+   57   2            B=byte & 0x80;
+   58   2          break;  
+C251 COMPILER V5.60.0,  Base                                                               04/10/25  17:40:54  PAGE 2   
+
+   59   2        }
+   60   1          return B;   
+   61   1      }
+   62          //置位字节第nbit=1
+   63          /****n=0~7；
+   64          *////////////
+   65          u8 SET_byte_n_H(u8 Byte,u8 n)
+   66          {
+   67   1        u8 byte;
+   68   1        byte=Byte;
+   69   1        switch(n)
+   70   1        {
+   71   2              case 0:
+   72   2          byte=byte | 0x01;//00000001
+   73   2          break;
+   74   2          case 1:
+   75   2            byte=byte | 0x02;//00000010
+   76   2          break;
+   77   2          case 2:
+   78   2            byte=byte | 0x04;//00000100
+   79   2          break;
+   80   2          case 3:
+   81   2            byte=byte | 0x08;//00001000
+   82   2          break;
+   83   2          case 4:
+   84   2            byte=byte | 0x10;//00010000
+   85   2          break;
+   86   2          case 5:
+   87   2            byte=byte | 0x20;//00100000
+   88   2          break;
+   89   2          case 6:
+   90   2            byte=byte | 0x40;//01000000
+   91   2          break;
+   92   2          case 7:
+   93   2            byte=byte | 0x80;//10000000
+   94   2          break;
+   95   2        }
+   96   1        return byte;
+   97   1      }
+   98          //置位字节第nbit=0
+   99          /****n=0~7；
+  100          *////////////
+  101          u8 SET_byte_n_L(u8 Byte,u8 n)
+  102          {
+  103   1        u8 byte;
+  104   1        byte=Byte;
+  105   1        switch(n)
+  106   1        {
+  107   2          case 0:
+  108   2            byte=byte & 0xFE;//11111110
+  109   2          break;
+  110   2          case 1:
+  111   2            byte=byte & 0xFD;//11111101
+  112   2          break;
+  113   2          case 2:
+  114   2            byte=byte & 0xFB;//11111011
+  115   2          break;
+  116   2          case 3:
+  117   2            byte=byte & 0xF7;//11110111
+  118   2          break;
+  119   2          case 4:
+  120   2            byte=byte & 0xEF;//11101111
+  121   2          break;
+  122   2          case 5:
+  123   2            byte=byte & 0xDF;//11011111
+  124   2          break;
+C251 COMPILER V5.60.0,  Base                                                               04/10/25  17:40:54  PAGE 3   
+
+  125   2          case 6:
+  126   2            byte=byte & 0xBF;//10111111
+  127   2          break;
+  128   2          case 7:
+  129   2            byte=byte & 0x7F;//01111111
+  130   2          break;  
+  131   2        } 
+  132   1         return byte; 
+  133   1      }
+  134          //Quake III中不可思议的求解平方根实现方法
+  135          float SquareRootFloat(float number)
+  136          {
+  137   1          long i;
+  138   1          float x, y;
+  139   1          const float f = 1.5F;
+  140   1      
+  141   1          x = number * 0.5F;
+  142   1          y  = number;
+  143   1          i  = * ( long * ) &y;
+  144   1          i  = 0x5f3759df - ( i >> 1 );  //卡马克
+  145   1      //   i  = 0x5f375a86 - ( i >> 1 );  //Lomont
+  146   1          y  = * ( float * ) &i;
+  147   1          y  = y * ( f - ( x * y * y ) );
+  148   1          y  = y * ( f - ( x * y * y ) );
+  149   1          return number * y;
+  150   1      }
+
+
+Module Information          Static   Overlayable
+------------------------------------------------
+  code size            =       480     ------
+  ecode size           =    ------     ------
+  data size            =    ------     ------
+  idata size           =    ------     ------
+  pdata size           =    ------     ------
+  xdata size           =    ------     ------
+  xdata-const size     =    ------     ------
+  edata size           =    ------          8
+  bit size             =    ------          1
+  ebit size            =    ------     ------
+  bitaddressable size  =    ------     ------
+  ebitaddressable size =    ------     ------
+  far data size        =    ------     ------
+  huge data size       =    ------     ------
+  const size           =    ------     ------
+  hconst size          =    ------     ------
+End of Module Information.
+
+
+C251 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

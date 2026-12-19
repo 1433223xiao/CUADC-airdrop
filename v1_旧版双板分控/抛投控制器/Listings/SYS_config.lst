@@ -1,0 +1,171 @@
+C251 COMPILER V5.60.0,  SYS_config                                                         04/10/25  17:40:49  PAGE 1   
+
+
+C251 COMPILER V5.60.0, COMPILATION OF MODULE SYS_config
+OBJECT MODULE PLACED IN .\Objects\SYS_config.obj
+COMPILER INVOKED BY: C:\Keil_v5\C251\BIN\C251.EXE SYS_config.c XSMALL BROWSE DEBUG PRINT(.\Listings\SYS_config.lst) TABS
+                    -(2) OBJECT(.\Objects\SYS_config.obj) 
+
+stmt  level    source
+
+    1          /* --- -ÏµÍ³³õÊ¼»¯º¯Êý---------------------------------------*/
+    2          /* ---  ---SYS_config.c---------------------*/
+    3          /* --- ------------------------*/
+    4          /* -----------------------------------------------*/
+    5          /* ---  ---------------------------------------*/
+    6          /* ---  -------------------------------------------------*/
+    7          
+    8          /*---------------------------------------------------------------------*/
+    9          
+   10          #include  "SYS_config.h"
+   11          bit DmaTx1Flag;
+   12          bit DmaRx1Flag;
+   13          bit DmaTx2Flag;
+   14          bit DmaRx2Flag;
+   15          bit DmaTx3Flag;
+   16          bit DmaRx3Flag;
+   17          bit DmaTx4Flag;
+   18          bit DmaRx4Flag;
+   19          
+   20          u8 xdata Dma_UART2_Buffer[64]={0};  //ÊÕ·¢¹²ÓÃ»º´æ£¬Í¬Ê±Ê¹ÓÃ¶àÂ·´®¿ÚÊ±Ã¿¸ö´®¿ÚÐè·Ö±ð¶¨Òå»º´æ£¬ÒÔÃâÏà»¥¸ÉÈÅ
+   21          
+   22          /******************* IOÅäÖÃº¯Êý *******************/
+   23          void  GPIO_config(void)
+   24          {
+   25   1        P0_MODE_IO_PU( GPIO_Pin_0|GPIO_Pin_1|GPIO_Pin_2|GPIO_Pin_3);    //P1.0123 ÉèÖÃÎª×¼Ë«Ïò¿Ú  
+   26   1        P1_MODE_IO_PU( GPIO_Pin_0|GPIO_Pin_1|GPIO_Pin_4|GPIO_Pin_5);    //P1.0145 ÉèÖÃÎª×¼Ë«Ïò¿Ú  
+   27   1        P2_MODE_OUT_PP( GPIO_Pin_4|GPIO_Pin_5);   //P2.45 ÉèÖÃÎªÍÆÃâÊä³ö  
+   28   1        P3_MODE_OUT_PP( GPIO_Pin_4|GPIO_Pin_5);   //P3.45 ÉèÖÃÎªÍÆÃâÊä³ö  
+   29   1        
+   30   1      }
+   31          
+   32          /***************  ´®¿Ú³õÊ¼»¯º¯Êý *****************/
+   33          void  UART_config(void)
+   34          {
+   35   1        COMx_InitDefine   COMx_InitStructure;         //½á¹¹¶¨Òå
+   36   1        
+   37   1        //´®¿Ú2£ºÊý´« 115200
+   38   1        COMx_InitStructure.UART_Mode      = UART_8bit_BRTx; //Ä£Ê½, UART_ShiftRight,UART_8bit_BRTx,UART_9bit,UAR
+             -T_9bit_BRTx
+   39   1        COMx_InitStructure.UART_BRT_Use   = BRT_Timer2;     //Ñ¡Ôñ²¨ÌØÂÊ·¢ÉúÆ÷, BRT_Timer1, BRT_Timer2 (×¢Òâ: ´®¿Ú
+             -2¹Ì¶¨Ê¹ÓÃBRT_Timer2)
+   40   1        COMx_InitStructure.UART_BaudRate  = 115200ul;     //²¨ÌØÂÊ, Ò»°ã 110 ~ 115200
+   41   1        COMx_InitStructure.UART_RxEnable  = ENABLE;       //½ÓÊÕÔÊÐí,   ENABLE»òDISABLE
+   42   1        COMx_InitStructure.BaudRateDouble = DISABLE;      //²¨ÌØÂÊ¼Ó±¶, ENABLE»òDISABLE
+   43   1        UART_Configuration(UART2, &COMx_InitStructure);   //³õÊ¼»¯´®¿Ú1 UART1,UART2,UART3,UART4
+   44   1        NVIC_UART2_Init(ENABLE,Priority_3);   //ÖÐ¶ÏÊ¹ÄÜ, ENABLE/DISABLE; ÓÅÏÈ¼¶(µÍµ½¸ß) Priority_0,Priority_1,Pr
+             -iority_2,Priority_3
+   45   1        UART2_SW(UART2_SW_P10_P11);   //UART2_SW_P10_P11,UART2_SW_P46_P47
+   46   1        
+   47   1        //´®¿Ú3£ºGPS
+   48   1        COMx_InitStructure.UART_Mode      = UART_8bit_BRTx; //Ä£Ê½, UART_ShiftRight,UART_8bit_BRTx,UART_9bit,UAR
+             -T_9bit_BRTx
+   49   1        COMx_InitStructure.UART_BRT_Use   = BRT_Timer3;     //Ñ¡Ôñ²¨ÌØÂÊ·¢ÉúÆ÷, BRT_Timer3, BRT_Timer2 (×¢Òâ: ´®¿Ú
+             -2¹Ì¶¨Ê¹ÓÃBRT_Timer2)
+   50   1        COMx_InitStructure.UART_BaudRate  = 115200ul;//´®¿Ú
+   51   1        COMx_InitStructure.UART_RxEnable  = ENABLE;       //½ÓÊÕÔÊÐí,   ENABLE»òDISABLE
+   52   1        UART_Configuration(UART3, &COMx_InitStructure);   //³õÊ¼»¯´®¿Ú2 UART1,UART2,UART3,UART4
+   53   1        NVIC_UART3_Init(ENABLE,Priority_2);   //ÖÐ¶ÏÊ¹ÄÜ, ENABLE/DISABLE; ÓÅÏÈ¼¶(µÍµ½¸ß) Priority_0,Priority_1,Pr
+C251 COMPILER V5.60.0,  SYS_config                                                         04/10/25  17:40:49  PAGE 2   
+
+             -iority_2,Priority_3
+   54   1        UART3_SW(UART3_SW_P00_P01);   //UART2_SW_P10_P11,UART2_SW_P46_P47
+   55   1        
+   56   1      //´®¿Ú4SBUS
+   57   1        COMx_InitStructure.UART_Mode      = UART_8bit_BRTx; //Ä£Ê½, UART_ShiftRight,UART_8bit_BRTx,UART_9bit,UAR
+             -T_9bit_BRTx
+   58   1        COMx_InitStructure.UART_BRT_Use   = BRT_Timer4;     //Ñ¡Ôñ²¨ÌØÂÊ·¢ÉúÆ÷, BRT_Timer3, BRT_Timer2 (×¢Òâ: ´®¿Ú
+             -2¹Ì¶¨Ê¹ÓÃBRT_Timer2)
+   59   1        COMx_InitStructure.UART_BaudRate  = 100000ul;//´®¿Ú
+   60   1        COMx_InitStructure.UART_RxEnable  = ENABLE;       //½ÓÊÕÔÊÐí,   ENABLE»òDISABLE
+   61   1        UART_Configuration(UART4, &COMx_InitStructure);   //³õÊ¼»¯´®¿Ú2 UART1,UART2,UART3,UART4
+   62   1        NVIC_UART4_Init(ENABLE,Priority_2);   //ÖÐ¶ÏÊ¹ÄÜ, ENABLE/DISABLE; ÓÅÏÈ¼¶(µÍµ½¸ß) Priority_0,Priority_1,Pr
+             -iority_2,Priority_3
+   63   1        UART4_SW(UART4_SW_P02_P03);   //UART2_SW_P10_P11,UART2_SW_P46_P47 
+   64   1      }
+   65          /****************  I2C³õÊ¼»¯º¯Êý *****************/
+   66          void  I2C_config(void)
+   67          {
+   68   1        I2C_InitTypeDef   I2C_InitStructure;
+   69   1      
+   70   1        I2C_InitStructure.I2C_Mode      = I2C_Mode_Master;  //Ö÷´ÓÑ¡Ôñ   I2C_Mode_Master, I2C_Mode_Slave
+   71   1        I2C_InitStructure.I2C_Enable    = ENABLE;           //I2C¹¦ÄÜÊ¹ÄÜ,   ENABLE, DISABLE
+   72   1        I2C_InitStructure.I2C_MS_WDTA   = DISABLE;          //Ö÷»úÊ¹ÄÜ×Ô¶¯·¢ËÍ,  ENABLE, DISABLE
+   73   1        I2C_InitStructure.I2C_Speed     = 20;               //×ÜÏßËÙ¶È=Fosc/2/(Speed*2+4),      0~63
+   74   1        I2C_Init(&I2C_InitStructure);
+   75   1        NVIC_I2C_Init(I2C_Mode_Master,DISABLE,Priority_0);    //Ö÷´ÓÄ£Ê½, I2C_Mode_Master, I2C_Mode_Slave; ÖÐ¶ÏÊ¹Ä
+             -Ü, ENABLE/DISABLE; ÓÅÏÈ¼¶(µÍµ½¸ß) Priority_0,Priority_1,Priority_2,Priority_3
+   76   1        I2C_SW(I2C_P14_P15);          //I2C_P14_P15,I2C_P24_P25,I2C_P76_P77,I2C_P33_P32
+   77   1      }
+   78          /************************ ¶¨Ê±Æ÷ÅäÖÃ ****************************/
+   79          void  Timer_config(void)
+   80          {
+   81   1      
+   82   1        TIM_InitTypeDef   TIM_InitStructure;            //½á¹¹¶¨Òå
+   83   1        
+   84   1        
+   85   1        TIM_InitStructure.TIM_Mode      = TIM_16BitAutoReload;  //Ö¸¶¨¹¤×÷Ä£Ê½,   TIM_16BitAutoReload,TIM_16Bit,T
+             -IM_8BitAutoReload,TIM_16BitAutoReloadNoMask
+   86   1        TIM_InitStructure.TIM_ClkSource = TIM_CLOCK_12T;    //Ö¸¶¨Ê±ÖÓÔ´,     TIM_CLOCK_1T,TIM_CLOCK_12T,TIM_CLOCK
+             -_Ext
+   87   1        TIM_InitStructure.TIM_ClkOut    = DISABLE;        //ÊÇ·ñÊä³ö¸ßËÙÂö³å, ENABLE»òDISABLE
+   88   1        TIM_InitStructure.TIM_Value     = (u16)(65536UL - (MAIN_Fosc /12/ 100UL));    //ÖÐ¶ÏÆµÂÊ, 100´Î/Ãë
+   89   1        TIM_InitStructure.TIM_Run       = DISABLE;          //ÊÇ·ñ³õÊ¼»¯ºóÆô¶¯¶¨Ê±Æ÷, ENABLE»òDISABLE
+   90   1        Timer_Inilize(Timer0,&TIM_InitStructure);         //³õÊ¼»¯Timer0    Timer0,Timer1,Timer2,Timer3,Timer4
+   91   1        NVIC_Timer0_Init(ENABLE,Priority_2);    //ÖÐ¶ÏÊ¹ÄÜ, ENABLE/DISABLE; ÓÅÏÈ¼¶(µÍµ½¸ß) Priority_0,Priority_1,P
+             -riority_2,Priority_3
+   92   1        
+   93   1        TIM_InitStructure.TIM_Value     = (u16)(65536UL - (MAIN_Fosc /12/ 1000UL));   //ÖÐ¶ÏÆµÂÊ, 1000´Î/Ãë
+   94   1        TIM_InitStructure.TIM_ClkSource = TIM_CLOCK_12T;    //Ö¸¶¨Ê±ÖÓÔ´,     TIM_CLOCK_1T,TIM_CLOCK_12T,TIM_CLOCK
+             -_Ext
+   95   1        TIM_InitStructure.TIM_Run       = ENABLE;         //ÊÇ·ñ³õÊ¼»¯ºóÆô¶¯¶¨Ê±Æ÷, ENABLE»òDISABLE
+   96   1        Timer_Inilize(Timer1,&TIM_InitStructure);         //³õÊ¼»¯Timer0    Timer0,Timer1,Timer2,Timer3,Timer4
+   97   1        NVIC_Timer1_Init(ENABLE,Priority_0);    //ÖÐ¶ÏÊ¹ÄÜ, ENABLE/DISABLE; ÓÅÏÈ¼¶(µÍµ½¸ß) Priority_0,Priority_1,P
+             -riority_2,Priority_3 
+   98   1      }
+   99          /******************** DMA ÅäÖÃ ********************/
+  100          void  DMA_config(void)
+  101          {
+  102   1      //DAM´®¿Ú
+  103   1          DMA_UART_InitTypeDef    DMA_UART_InitStructure;   //½á¹¹¶¨Òå
+  104   1        //MDA´®¿Ú2³õÊ¼»¯
+  105   1          DMA_UART_InitStructure.DMA_TX_Length = 19;        //DMA´«Êä×Ü×Ö½ÚÊý   (0~65535) + 1
+  106   1          DMA_UART_InitStructure.DMA_TX_Buffer = (u16)Dma_UART2_Buffer; //·¢ËÍÊý¾Ý´æ´¢µØÖ·
+  107   1          DMA_UART_InitStructure.DMA_RX_Length = 19;        //DMA´«Êä×Ü×Ö½ÚÊý   (0~65535) + 1
+  108   1          DMA_UART_InitStructure.DMA_RX_Buffer = (u16)Dma_UART2_Buffer; //½ÓÊÕÊý¾Ý´æ´¢µØÖ·
+  109   1          DMA_UART_InitStructure.DMA_TX_Enable = ENABLE;    //DMAÊ¹ÄÜ   ENABLE,DISABLE
+C251 COMPILER V5.60.0,  SYS_config                                                         04/10/25  17:40:49  PAGE 3   
+
+  110   1          DMA_UART_InitStructure.DMA_RX_Enable = DISABLE;   //DMAÊ¹ÄÜ   ENABLE,DISABLE
+  111   1          DMA_UART_Inilize(UART2, &DMA_UART_InitStructure); //³õÊ¼»¯
+  112   1          NVIC_DMA_UART2_Tx_Init(ENABLE,Priority_0,Priority_0);   //ÖÐ¶ÏÊ¹ÄÜ, ENABLE/DISABLE; ÓÅÏÈ¼¶(µÍµ½¸ß) Prio
+             -rity_0~Priority_3; ×ÜÏßÓÅÏÈ¼¶(µÍµ½¸ß) Priority_0~Priority_3
+  113   1          NVIC_DMA_UART2_Rx_Init(DISABLE,Priority_0,Priority_0);    //ÖÐ¶ÏÊ¹ÄÜ, ENABLE/DISABLE; ÓÅÏÈ¼¶(µÍµ½¸ß) Pri
+             -ority_0~Priority_3; ×ÜÏßÓÅÏÈ¼¶(µÍµ½¸ß) Priority_0~Priority_3
+  114   1          DMA_UR2R_CLRFIFO();   //Çå¿Õ DMA FIFO
+  115   1       
+  116   1      }
+
+
+Module Information          Static   Overlayable
+------------------------------------------------
+  code size            =       381     ------
+  ecode size           =    ------     ------
+  data size            =    ------     ------
+  idata size           =    ------     ------
+  pdata size           =    ------     ------
+  xdata size           =        64     ------
+  xdata-const size     =    ------     ------
+  edata size           =    ------         31
+  bit size             =         8     ------
+  ebit size            =    ------     ------
+  bitaddressable size  =    ------     ------
+  ebitaddressable size =    ------     ------
+  far data size        =    ------     ------
+  huge data size       =    ------     ------
+  const size           =    ------     ------
+  hconst size          =        69     ------
+End of Module Information.
+
+
+C251 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

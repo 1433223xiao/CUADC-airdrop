@@ -1,0 +1,80 @@
+C251 COMPILER V5.60.0,  Task01                                                             04/10/25  17:40:50  PAGE 1   
+
+
+C251 COMPILER V5.60.0, COMPILATION OF MODULE Task01
+OBJECT MODULE PLACED IN .\Objects\Task01.obj
+COMPILER INVOKED BY: C:\Keil_v5\C251\BIN\C251.EXE Task01.c XSMALL BROWSE DEBUG PRINT(.\Listings\Task01.lst) TABS(2) OBJE
+                    -CT(.\Objects\Task01.obj) 
+
+stmt  level    source
+
+    1          
+    2          /* Task01 任务01文件        */
+    3          /*---------------------------------------------------------------------*/
+    4          
+    5          #include  "Task01.h"
+    6          #include  "Base.h"
+    7          #include  "SYS_Data.h"
+    8          #include  "SYS_config.h"
+    9          #include  "STC32G_UART.h"
+   10          #include  "Communication.h"
+   11          
+   12          
+   13          /*///////////////任务1：/////////
+   14          功能:
+   15          运行时间间隔：     ms
+   16                 频率 ：       HZ·
+   17          时间轴偏移  ：     ms
+   18          *//////////////////////////////
+   19          void TASK_01(void)
+   20          { 
+   21   1         if(COM2.RX_TimeOut > 0)    //超时计数,接收到数据
+   22   1         {
+   23   2           COM2.RX_TimeOut=0;
+   24   2           UA2_RX_stopCount=0;
+   25   2           UA2_RX_stop=0;       
+   26   2         }
+   27   1        else//未接收到数据
+   28   1        {
+   29   2          UA2_RX_stopCount+=1;
+   30   2          if(UA2_RX_stopCount>4)
+   31   2          {
+   32   3            UA2_RX_stopCount=5;
+   33   3            if(UA2_RX_stop==0)//判断是否刚结束
+   34   3            {
+   35   4                      LED2=~LED2; 
+   36   4                UART_RX_Pra(RX2_Buffer);        
+   37   4                COM2.RX_Cnt = 0;    
+   38   4              
+   39   4             }  
+   40   3             UA2_RX_stop=1;//单帧数据接收结束         
+   41   3           }
+   42   2                
+   43   2        } 
+   44   1      }
+
+
+Module Information          Static   Overlayable
+------------------------------------------------
+  code size            =        68     ------
+  ecode size           =    ------     ------
+  data size            =    ------     ------
+  idata size           =    ------     ------
+  pdata size           =    ------     ------
+  xdata size           =    ------     ------
+  xdata-const size     =    ------     ------
+  edata size           =    ------     ------
+  bit size             =    ------     ------
+  ebit size            =    ------     ------
+  bitaddressable size  =    ------     ------
+C251 COMPILER V5.60.0,  Task01                                                             04/10/25  17:40:50  PAGE 2   
+
+  ebitaddressable size =    ------     ------
+  far data size        =    ------     ------
+  huge data size       =    ------     ------
+  const size           =    ------     ------
+  hconst size          =    ------     ------
+End of Module Information.
+
+
+C251 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

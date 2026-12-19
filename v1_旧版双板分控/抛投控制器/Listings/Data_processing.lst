@@ -1,0 +1,85 @@
+C251 COMPILER V5.60.0,  Data_processing                                                    04/10/25  17:40:55  PAGE 1   
+
+
+C251 COMPILER V5.60.0, COMPILATION OF MODULE Data_processing
+OBJECT MODULE PLACED IN .\Objects\Data_processing.obj
+COMPILER INVOKED BY: C:\Keil_v5\C251\BIN\C251.EXE Data_processing.c XSMALL BROWSE DEBUG PRINT(.\Listings\Data_processing
+                    -.lst) TABS(2) OBJECT(.\Objects\Data_processing.obj) 
+
+stmt  level    source
+
+    1          
+    2          /*Data_processing            */
+    3          /*----数据处理文件，对输入输出处理-----------------------------------------------------------------*/
+    4          
+    5          #include  "Data_processing.h"
+    6          #include  "GPS.h"
+    7          #include  "SYS_config.h"
+    8          #include  "SYS_Data.h"
+    9          #include  "Base.h"
+   10          #include  "SPL06.h"
+   11          #include  "GPS.h"
+   12          #include  "SBUS.h"
+   13          #include  "Base.h"
+   14          #include  "SYS_Data.h"
+   15          
+   16          //PWM脉冲输出转换
+   17          int PWM_actress(int m,u8 styp)
+   18          {
+   19   1        //m输入-100~+100
+   20   1        //输出脉冲对应1000us~2000us
+   21   1        //输出计时数1us=主频MHZ/12
+   22   1        //float Man_MHZ=35.0;
+   23   1        float PWM_f;
+   24   1        int PWM_n;
+   25   1        int PWM_IN;
+   26   1        PWM_IN=m;
+   27   1        
+   28   1        if(PWM_IN>100)
+   29   1          PWM_IN=100;
+   30   1        else if(PWM_IN<-100)
+   31   1          PWM_IN=-100;
+   32   1        //数据分三种情况转换为时针数
+   33   1        switch(styp)
+   34   1        {
+   35   2          //35/12=2.91667;
+   36   2          case 0://普通情况，由-100~100转换为1000us~2000us
+   37   2            PWM_f=(1500+5*m)*2.91667;
+   38   2            break;
+   39   2          case 1://油门通道，由0~100转换为1000us~2000us
+   40   2            PWM_f=(1000+10*m)*2.91667;
+   41   2            break;
+   42   2          case 2://特殊情况，由-100~100转换为500us~2500us
+   43   2            PWM_f=(1500+10*m)*2.91667;
+   44   2            break;
+   45   2        }
+   46   1        
+   47   1        PWM_n=PWM_f;
+   48   1        return PWM_n;
+   49   1      }
+
+
+Module Information          Static   Overlayable
+------------------------------------------------
+  code size            =        79     ------
+  ecode size           =    ------     ------
+  data size            =    ------     ------
+  idata size           =    ------     ------
+  pdata size           =    ------     ------
+  xdata size           =    ------     ------
+C251 COMPILER V5.60.0,  Data_processing                                                    04/10/25  17:40:55  PAGE 2   
+
+  xdata-const size     =    ------     ------
+  edata size           =    ------     ------
+  bit size             =    ------     ------
+  ebit size            =    ------     ------
+  bitaddressable size  =    ------     ------
+  ebitaddressable size =    ------     ------
+  far data size        =    ------     ------
+  huge data size       =    ------     ------
+  const size           =    ------     ------
+  hconst size          =    ------     ------
+End of Module Information.
+
+
+C251 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

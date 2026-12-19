@@ -1,0 +1,93 @@
+C251 COMPILER V5.60.0,  Task09                                                             04/10/25  17:40:51  PAGE 1   
+
+
+C251 COMPILER V5.60.0, COMPILATION OF MODULE Task09
+OBJECT MODULE PLACED IN .\Objects\Task09.obj
+COMPILER INVOKED BY: C:\Keil_v5\C251\BIN\C251.EXE Task09.c XSMALL BROWSE DEBUG PRINT(.\Listings\Task09.lst) TABS(2) OBJE
+                    -CT(.\Objects\Task09.obj) 
+
+stmt  level    source
+
+    1          
+    2          /* Task09 任务09文件        */
+    3          /*---------------------------------------------------------------------*/
+    4          
+    5          #include  "Task09.h"
+    6          #include  "SYS_config.h"
+    7          #include  "SYS_Data.h"
+    8          
+    9          //P3.2口按键复位所需变量
+   10          bit Key_Flag;
+   11          u16 Key_cnt;
+   12          /*///////////////任务9：/////////
+   13          功能:USB下载检测
+   14          运行时间间隔：  25   ms
+   15                 频率 ：     HZ
+   16          时间轴偏移  ：     ms
+   17          *//////////////////////////////
+   18          void TASK_09(void)
+   19          {
+   20   1        KeyResetScan();
+   21   1      }
+   22          //========================================================================
+   23          // 函数: void KeyResetScan(void)
+   24          // 描述: P3.2口按键长按1秒触发软件复位，进入USB下载模式。
+   25          // 参数: none.
+   26          // 返回: none.
+   27          // 版本: VER1.0
+   28          // 日期: 2022-6-11
+   29          // 备注: 
+   30          //========================================================================
+   31          void KeyResetScan(void)
+   32          {
+   33   1          if(!P32)
+   34   1          {
+   35   2              if(!Key_Flag)
+   36   2              {
+   37   3                  Key_cnt++;
+   38   3                  if(Key_cnt >= 20)   //连续2000ms有效按键检测
+   39   3                  {
+   40   4                      Key_Flag = 1;   //设置按键状态，防止重复触发
+   41   4      
+   42   4                      USBCON = 0x00;      //清除USB设置
+   43   4                      USBCLK = 0x00;
+   44   4                      IRC48MCR = 0x00;
+   45   4                      
+   46   4                      delay_ms(10);
+   47   4                      IAP_CONTR = 0x60;   //触发软件复位，从ISP开始执行
+   48   4                      while (1);
+   49   4                  }
+   50   3              }
+   51   2          }
+   52   1          else
+   53   1          {
+   54   2              Key_cnt = 0;
+   55   2              Key_Flag = 0;
+   56   2          }
+   57   1      }
+
+C251 COMPILER V5.60.0,  Task09                                                             04/10/25  17:40:51  PAGE 2   
+
+
+Module Information          Static   Overlayable
+------------------------------------------------
+  code size            =        66     ------
+  ecode size           =    ------     ------
+  data size            =    ------     ------
+  idata size           =    ------     ------
+  pdata size           =    ------     ------
+  xdata size           =    ------     ------
+  xdata-const size     =    ------     ------
+  edata size           =         2     ------
+  bit size             =         1     ------
+  ebit size            =    ------     ------
+  bitaddressable size  =    ------     ------
+  ebitaddressable size =    ------     ------
+  far data size        =    ------     ------
+  huge data size       =    ------     ------
+  const size           =    ------     ------
+  hconst size          =    ------     ------
+End of Module Information.
+
+
+C251 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

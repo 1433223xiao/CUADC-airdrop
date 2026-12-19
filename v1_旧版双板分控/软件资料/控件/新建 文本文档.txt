@@ -1,0 +1,3 @@
+Regsvr32 TeeChart2014.ocx
+Regsvr32 MSCOMM32.OCX
+regsvr32 C:\Windows\SysWOW64\MSCOMM32.OCX

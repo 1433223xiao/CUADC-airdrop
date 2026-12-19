@@ -1,0 +1,18 @@
+services:
+  ardupilot-airdrop-sim:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cuadc2026-airdrop-sim
+    volumes:
+      - ../飞控脚本:/mounted/scripts:ro
+      - ../飞控参数:/mounted/params:ro
+      - ../../v1_旧版双板分控/1.param:/mounted/legacy_1.param:ro
+      - ./legacy_stc32g.py:/sim/legacy_stc32g.py:ro
+      - ./run_comparison.py:/sim/run_comparison.py:ro
+      - ./plot_report.py:/sim/plot_report.py:ro
+      - ./仿真结果:/sim/results
+    environment:
+      - SITL_SPEEDUP=6
+    stdin_open: true
+    tty: true

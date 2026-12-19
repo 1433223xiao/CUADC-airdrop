@@ -1,0 +1,77 @@
+C251 COMPILER V5.60.0,  Task05                                                             04/10/25  17:40:50  PAGE 1   
+
+
+C251 COMPILER V5.60.0, COMPILATION OF MODULE Task05
+OBJECT MODULE PLACED IN .\Objects\Task05.obj
+COMPILER INVOKED BY: C:\Keil_v5\C251\BIN\C251.EXE Task05.c XSMALL BROWSE DEBUG PRINT(.\Listings\Task05.lst) TABS(2) OBJE
+                    -CT(.\Objects\Task05.obj) 
+
+stmt  level    source
+
+    1          
+    2          /* Task05 任务05文件        */
+    3          /*---------------------------------------------------------------------*/
+    4          
+    5          #include  "Task05.h"
+    6          #include  "SYS_Data.h"
+    7          #include  "STC32G_UART.h"
+    8          #include  "SYS_config.h"
+    9          #include  "Communication.h"
+   10          /*///////////////任务5：/////////
+   11          功能: 主串口发送数据
+   12          运行时间间隔：  ms
+   13                 频率 ：  HZ   
+   14          时间轴偏移  ：  ms
+   15          *//////////////////////////////
+   16          void TASK_05(void)
+   17          {
+   18   1        u8 i; 
+   19   1        UATX(TX_count);
+   20   1        TX_count+=1;
+   21   1        if(TX_count>3)
+   22   1        {
+   23   2          TX_count=0;
+   24   2        }
+   25   1        
+   26   1          for(i=0;i<20;i++)
+   27   1          {
+   28   2             Dma_UART2_Buffer[i]=UART_TX[i];
+   29   2          }
+   30   1          ///*
+   31   1        //if(DeviceState != DEVSTATE_CONFIGURED)//等待USB完成配置
+   32   1      //  {
+   33   1      
+   34   1           //printf("OutNumber=0x%X\r\n",OutNumber);  //使用 printf 函数打印接收数据长度
+   35   1          
+   36   1           //USB_SendData(UART_TX,20);    //发送数据缓冲区，长度
+   37   1       // }
+   38   1           //USB_SendData(RX4_Buffer,23);    //发送数据缓冲区，长度
+   39   1           DMA_UR2T_TRIG(); //触发UART2发送功能   
+   40   1           DmaTx2Flag = 0;
+   41   1      }
+
+
+Module Information          Static   Overlayable
+------------------------------------------------
+  code size            =        84     ------
+  ecode size           =    ------     ------
+  data size            =    ------     ------
+  idata size           =    ------     ------
+  pdata size           =    ------     ------
+  xdata size           =    ------     ------
+  xdata-const size     =    ------     ------
+  edata size           =    ------     ------
+  bit size             =    ------     ------
+  ebit size            =    ------     ------
+  bitaddressable size  =    ------     ------
+  ebitaddressable size =    ------     ------
+  far data size        =    ------     ------
+  huge data size       =    ------     ------
+C251 COMPILER V5.60.0,  Task05                                                             04/10/25  17:40:50  PAGE 2   
+
+  const size           =    ------     ------
+  hconst size          =    ------     ------
+End of Module Information.
+
+
+C251 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

@@ -1,0 +1,54 @@
+C251 COMPILER V5.60.0,  Task0                                                              04/10/25  17:40:50  PAGE 1   
+
+
+C251 COMPILER V5.60.0, COMPILATION OF MODULE Task0
+OBJECT MODULE PLACED IN .\Objects\Task0.obj
+COMPILER INVOKED BY: C:\Keil_v5\C251\BIN\C251.EXE Task0.c XSMALL BROWSE DEBUG PRINT(.\Listings\Task0.lst) TABS(2) OBJECT
+                    -(.\Objects\Task0.obj) 
+
+stmt  level    source
+
+    1          
+    2          /* Task0 任务0文件        */
+    3          /*---------------------------------------------------------------------*/
+    4          
+    5          #include  "Task0.h"
+    6          #include  "STC32G_UART.h"
+    7          #include  "SYS_Data.h"
+    8          #include  "Communication.h"
+    9          /*///////////////任务1：/////////
+   10          功能:主串口：接收数据并处理  500HZ
+   11          运行时间间隔：   2  ms
+   12                  频率：   500  HZ
+   13          时间轴偏移  ：   0 ms
+   14          *//////////////////////////////
+   15          void TASK_00(void)
+   16          { 
+   17   1      
+   18   1      
+   19   1      }
+   20          
+
+
+Module Information          Static   Overlayable
+------------------------------------------------
+  code size            =         1     ------
+  ecode size           =    ------     ------
+  data size            =    ------     ------
+  idata size           =    ------     ------
+  pdata size           =    ------     ------
+  xdata size           =    ------     ------
+  xdata-const size     =    ------     ------
+  edata size           =    ------     ------
+  bit size             =    ------     ------
+  ebit size            =    ------     ------
+  bitaddressable size  =    ------     ------
+  ebitaddressable size =    ------     ------
+  far data size        =    ------     ------
+  huge data size       =    ------     ------
+  const size           =    ------     ------
+  hconst size          =    ------     ------
+End of Module Information.
+
+
+C251 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

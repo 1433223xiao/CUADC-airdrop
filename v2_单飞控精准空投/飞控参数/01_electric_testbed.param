@@ -1,0 +1,154 @@
+# ==============================================================================
+# CUADC 2026 无人机定点空投 — 阶段1: 电动测试机安全基线参数
+# 适用硬件: CUAV V5 Nano + C-RTK 9Ps + MS4525DO 空速计 + ET16 Pro (16CH SBUS)
+#           + 单套 2.4GHz A28 数传 (TELEM1) + SD卡 Lua 脚本 (airdrop_2026.lua)
+# 导入方式: Mission Planner -> 配置/调试 -> 全部参数表 -> 从文件加载 -> 写入参数 -> 重启
+# 注意: 本文件故意不包含传感器偏置/遥控校准值, 导入后必须在真机上完成:
+#       1) 加速度计/水平校准  2) 遥控器16通道校准(确认RC3_TRIM≈RC3_MIN)
+#       3) 舵面方向检查(SERVOx_REVERSED)  4) 空速计静压校零  5) 电流计电压/电流系数标定
+# ==============================================================================
+
+# --- 1. 机架类型与状态估计 (EKF3) ---
+Q_ENABLE,0
+AHRS_EKF_TYPE,3
+AHRS_GPS_USE,1
+AHRS_GPS_MINSATS,6
+
+# --- 2. Lua 脚本引擎 (加载 /APM/scripts/airdrop_2026.lua) ---
+SCR_ENABLE,1
+SCR_HEAP_SIZE,102400
+SCR_VM_I_COUNT,10000
+
+# --- 3. 串口与单数传配置 (MAVLink2, 禁用 A28 未接线的硬件流控) ---
+SERIAL0_PROTOCOL,2
+SERIAL0_BAUD,115
+SERIAL1_PROTOCOL,2
+SERIAL1_BAUD,115
+BRD_SER1_RTSCTS,0
+SERIAL2_PROTOCOL,-1
+SERIAL3_PROTOCOL,5
+SERIAL3_BAUD,115
+SERIAL4_PROTOCOL,-1
+SERIAL5_PROTOCOL,-1
+
+# --- 4. C-RTK 9Ps GNSS (切换原生 UBX 二进制协议, 恢复三维速度与精度协方差) ---
+GPS1_TYPE,2
+GPS_AUTO_CONFIG,1
+GPS1_RATE_MS,100
+GPS2_TYPE,0
+EK3_SRC1_VELZ,3
+# 若已连接 C-RTK 9Ps 外置罗盘且磁干扰低可设为 1; 初期若未接/干扰大可临时改 0
+COMPASS_ENABLE,1
+
+# --- 5. I2C 数字空速计 (按 MS4525DO 设计; 若购入 DLVR-L10D 请将 ARSPD_TYPE 改为 7) ---
+ARSPD_TYPE,1
+ARSPD_BUS,1
+ARSPD_USE,1
+ARSPD_AUTOCAL,1
+ARSPD_OPTIONS,11
+ARSPD_WIND_GATE,5
+AIRSPEED_CRUISE,14
+AIRSPEED_MIN,10
+AIRSPEED_MAX,22
+AIRSPEED_STALL,8.5
+STALL_PREVENTION,1
+TECS_SYNAIRSPEED,0
+
+# --- 6. 电池监控 (Power1 CUAV HV_PM 电流计模块, 需用万用表校核电压电流系数) ---
+BATT_MONITOR,4
+BATT_FS_LOW_ACT,1
+
+# --- 7. 地理围栏 (规则 3.2/7.2.3/7.4.3 安全区零容忍: 高度+圆形+多边形三重护栏) ---
+# 上场前务必在 Mission Planner 飞行计划中绘制排除安全区的多边形围栏并上传!
+FENCE_ENABLE,1
+FENCE_TYPE,7
+FENCE_ACTION,1
+FENCE_ALT_MAX,150
+FENCE_ALT_MIN,-10
+FENCE_RADIUS,300
+FENCE_MARGIN,15
+FENCE_MARGIN_XY,15
+RTL_ALTITUDE,60
+
+# --- 8. 失控保护与解锁安全 (修复旧 1.param 中 AUTO 失控不返航等致命缺陷) ---
+THR_FAILSAFE,1
+THR_FS_VALUE,950
+FS_SHORT_ACTN,1
+FS_LONG_ACTN,1
+FS_LONG_TIMEOUT,5
+# 2.4G 单数传测试初期暂保持 0, 防止单次偶发数传丢包打断自主投放; 链路完全稳定或换915MHz后再开1
+FS_GCS_ENABL,0
+CRASH_DETECT,1
+ARMING_REQUIRE,1
+ARMING_RUDDER,0
+ARMING_SKIPCHK,0
+BRD_SAFETY_DEFLT,0
+
+# --- 9. 导航与精准进近参数 (缩小航点切弯半径, 保证投放直线段平直) ---
+WP_RADIUS,20
+WP_LOITER_RAD,50
+NAVL1_PERIOD,15
+NAVL1_DAMPING,0.75
+ROLL_LIMIT_DEG,35
+PTCH_LIM_MAX_DEG,20
+PTCH_LIM_MIN_DEG,-20
+KFF_RDDRMIX,0.5
+MIN_GROUNDSPEED,5
+
+# --- 10. WFLY ET16 Pro 16 通道映射 (零冲突分配) ---
+# CH1~CH4: 副翼/升降/油门/方向
+# CH5: 解锁开关(153)   CH6: 三段飞行模式(低MANUAL/中FBWA/高AUTO)
+# CH7: 独立一键RTL(4)  CH8: 投放授权(300, 低锁/中备/高裁判同意)
+# CH9: 强制应急开舱(301) CH10: 地面一键RTK录靶心(302)
+# CH11: 预留油机启动/熄火(电动测试机阶段置0)  CH12: 围栏开关(11)
+FLTMODE_CH,6
+FLTMODE1,0
+FLTMODE2,5
+FLTMODE3,5
+FLTMODE4,5
+FLTMODE5,10
+FLTMODE6,10
+RC1_OPTION,0
+RC2_OPTION,0
+RC3_OPTION,0
+RC4_OPTION,0
+RC5_OPTION,153
+RC6_OPTION,0
+RC7_OPTION,4
+RC8_OPTION,300
+RC9_OPTION,301
+RC10_OPTION,302
+RC11_OPTION,0
+RC12_OPTION,11
+RC13_OPTION,0
+RC14_OPTION,0
+RC15_OPTION,0
+RC16_OPTION,0
+
+# --- 11. CUAV V5 Nano PWM 输出映射 (MAIN 1~8 + AUX 1~6) ---
+# SERVO_GPIO_MASK=0 表示 AUX1~AUX6 全部作为 50Hz 标准舵机 PWM 输出 (SERVO9~14)
+SERVO_GPIO_MASK,0
+SERVO_RATE,50
+SERVO1_FUNCTION,4
+SERVO2_FUNCTION,19
+SERVO3_FUNCTION,70
+SERVO4_FUNCTION,21
+# SERVO5 绑定前三点前轮转向(26); 若测试机无前轮转向可改为0
+SERVO5_FUNCTION,26
+# SERVO6 清零(清除旧1.param的Motor1脏映射); 若左右副翼双舵机可改为4
+SERVO6_FUNCTION,0
+SERVO7_FUNCTION,0
+SERVO8_FUNCTION,0
+# AUX1~AUX4 (SERVO9~12) 映射为 Lua 释放舵机 Scripting1~4 (2026一次齐投主用 AUX1)
+SERVO9_FUNCTION,94
+SERVO10_FUNCTION,95
+SERVO11_FUNCTION,96
+SERVO12_FUNCTION,97
+# AUX5~AUX6 (SERVO13~14) 预留给 3.5cc 油机自启动器(69)与点火(67)
+SERVO13_FUNCTION,0
+SERVO14_FUNCTION,0
+
+# --- 12. 黑匣子日志 (用于试飞分析、阻尼标定与 2027 设计报告) ---
+LOG_BACKEND_TYPE,1
+LOG_BITMASK,65535
+LOG_DISARMED,0

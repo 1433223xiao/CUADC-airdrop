@@ -1,0 +1,841 @@
+C251 COMPILER V5.60.0,  GPS                                                                04/10/25  17:40:54  PAGE 1   
+
+
+C251 COMPILER V5.60.0, COMPILATION OF MODULE GPS
+OBJECT MODULE PLACED IN .\Objects\GPS.obj
+COMPILER INVOKED BY: C:\Keil_v5\C251\BIN\C251.EXE GPS.c XSMALL BROWSE DEBUG PRINT(.\Listings\GPS.lst) TABS(2) OBJECT(.\O
+                    -bjects\GPS.obj) 
+
+stmt  level    source
+
+    1          
+    2          /* GPS串口信号解析           */
+    3          /*---------------------------------------------------------------------*/
+    4          
+    5          #include  "GPS.h"
+    6          #include "stc32g.h"
+    7          #include  "math.h"
+    8          #include  "Base.h"
+    9          #include  "SYS_config.h"
+   10          u32    GPS_Lat=0;
+   11          u32    GPS_lon=0;
+   12          u32    GPS_Lon_T0=0;
+   13          u32    GPS_Lat_T0=0;
+   14          
+   15          int    GPS_lat_H=0;
+   16          u32    GPS_lat_L=0;
+   17          int    GPS_lon_H=0;
+   18          u32    GPS_lon_L=0;
+   19          
+   20          //u8     GPS_Time[3];//GPS时间：时，分，秒
+   21          u8     GPS_modle=0;//定位模式
+   22          bit    GPS_Status=0;//定位状态
+   23          u8     GPS_Stat_number=0;//搜星数
+   24          
+   25          bit    GPS_NS=0;//南北纬标志
+   26          bit    GPS_EW=0;//东西经标志
+   27          int    GPS_Speed=0;//GPS速度*0.1km/h
+   28          long   GPS_Altitude=0;//GPS_海拔高度
+   29          int    GPS_HDG=0;//航向角度*0.1°
+   30          int    GPS_HDG_BACK;//返航航向角度*0.1°
+   31          
+   32          
+   33          
+   34          void GPS_Parser(u8 *Buf)
+   35          { 
+   36   1        //$GPGGA
+   37   1        /*
+   38   1         $GPGGA,<1>,<2>,<3>,<4>,<5>,<6>,<7>,<8>,<9>,M,<10>,M,<11>,<12>*hh<CR><LF>
+   39   1         * <1> UTC时间，hhmmss（时分秒）格式
+   40   1         * <2> 纬度ddmm.mmmm（度分）格式（前面的0也将被传输）
+   41   1         * <3> 纬度半球N（北半球）或S（南半球）
+   42   1         * <4> 经度dddmm.mmmm（度分）格式（前面的0也将被传输）
+   43   1         * <5> 经度半球E（东经）或W（西经）
+   44   1         * <6> GPS状态：0=未定位，1=非差分定位，2=差分定位，6=正在估算
+   45   1         * <7> 正在使用解算位置的卫星数量（00~12）（前面的0也将被传输）
+   46   1         * <8> HDOP水平精度因子（0.5~99.9）
+   47   1         * <9> 海拔高度（-9999.9~99999.9）
+   48   1         * <10> 地球椭球面相对大地水准面的高度
+   49   1         * <11> 差分时间（从最近一次接收到差分信号开始的秒数，如果不是差分定位将为空）
+   50   1        */
+   51   1        
+   52   1        if(Buf[0]==0x24 && Buf[1]==0x47 )//$G
+   53   1        {
+   54   2          if(Buf[3]=='G' && Buf[4]=='G' && Buf[5]=='A')//GGA
+   55   2          {   
+   56   3            u8 m,n;
+   57   3            m=7;
+   58   3            n=7;
+C251 COMPILER V5.60.0,  GPS                                                                04/10/25  17:40:54  PAGE 2   
+
+   59   3            // <1> UTC时间，hhmmss:tt（时分秒）格式
+   60   3            while (Buf[m]!=0x2c)//分隔符，逗号
+   61   3            {
+   62   4              m+=1;
+   63   4              if((m-n)>15)
+   64   4                break;
+   65   4            }
+   66   3            /*
+   67   3            if((m-n)==9)//解析时间
+   68   3            {
+   69   3              
+   70   3            }
+   71   3            */
+   72   3            m+=1;
+   73   3            n=m;  
+   74   3                  
+   75   3            // <2> 纬度ddmm.mmmm（度分）格式（前面的0也将被传输）
+   76   3             while (Buf[m]!=0x2c)//分隔符，逗号
+   77   3              {
+   78   4                 m+=1;
+   79   4                 if((m-n)>15)
+   80   4                   break;
+   81   4              }
+   82   3              /*
+   83   3              if((m-n)==10)
+   84   3              {
+   85   3                
+   86   3               }
+   87   3              */
+   88   3               m+=1;
+   89   3               n=m;     
+   90   3              
+   91   3          //  <3> 纬度半球N（北半球）或S（南半球）
+   92   3            while (Buf[m]!=0x2c)//分隔符，逗号
+   93   3            {
+   94   4               m+=1;
+   95   4               if((m-n)>3)
+   96   4                break;
+   97   4            }
+   98   3            /*
+   99   3            if((m-n)==1)
+  100   3             {
+  101   3               
+  102   3             }
+  103   3            */
+  104   3             m+=1;
+  105   3             n=m;         
+  106   3         // <4> 经度dddmm.mmmm（度分）格式（前面的0也将被传输）
+  107   3              while (Buf[m]!=0x2c)//分隔符，逗号
+  108   3              {
+  109   4                 m+=1;
+  110   4                 if((m-n)>15)
+  111   4                   break;
+  112   4              }
+  113   3              /*
+  114   3              if((m-n)==11)
+  115   3              {
+  116   3                
+  117   3              }
+  118   3              */
+  119   3              m+=1;
+  120   3              n=m;          
+  121   3         // <5> 经度半球E（东经）或W（西经）
+  122   3               while (Buf[m]!=0x2c)//分隔符，逗号
+  123   3              {
+  124   4                
+C251 COMPILER V5.60.0,  GPS                                                                04/10/25  17:40:54  PAGE 3   
+
+  125   4                 m+=1;
+  126   4                 if((m-n)>3)
+  127   4                    break;
+  128   4              }
+  129   3              /*
+  130   3              if((m-n)==1)
+  131   3              {
+  132   3                
+  133   3              }
+  134   3              */
+  135   3                m+=1;
+  136   3                n=m;         
+  137   3         //<6> GPS状态：0=未定位，1=非差分定位，2=差分定位，6=正在估算
+  138   3              while (Buf[m]!=0x2c)//分隔符，逗号
+  139   3              {
+  140   4                 m+=1;
+  141   4                 if((m-n)>3)
+  142   4                    break;
+  143   4              }
+  144   3              /*
+  145   3              if((m-n)==1)
+  146   3              {
+  147   3                
+  148   3              }*/
+  149   3                m+=1;
+  150   3                n=m;         
+  151   3         //<7> 正在使用解算位置的卫星数量（00~12）（前面的0也将被传输）
+  152   3              while (Buf[m]!=0x2c)//分隔符，逗号
+  153   3              {
+  154   4                 m+=1;
+  155   4                 if((m-n)>5)
+  156   4                    break;
+  157   4              }
+  158   3              if((m-n)==2)
+  159   3              {       
+  160   4                GPS_Stat_number=ASIIC_n(Buf[n])*10+ASIIC_n(Buf[n+1]);
+  161   4              }
+  162   3                m+=1;
+  163   3                n=m;       
+  164   3         //<8> HDOP水平精度因子（0.5~99.9）
+  165   3              while (Buf[m]!=0x2c)//分隔符，逗号
+  166   3              {
+  167   4                 m+=1;
+  168   4                 if((m-n)>7)
+  169   4                    break;
+  170   4              }
+  171   3              if((m-n)==3)
+  172   3              {
+  173   4                
+  174   4              }
+  175   3                m+=1;
+  176   3                n=m;         
+  177   3         //<9> 海拔高度（-9999.9~99999.9或mmmm）
+  178   3              while (Buf[m]!=',')//分隔符，逗号
+  179   3              {
+  180   4                 m+=1;
+  181   4                 if((m-n)>10)
+  182   4                   break;
+  183   4              }   
+  184   3              if((m-n)>2 && (m-n)<10)
+  185   3              { 
+  186   4                u8 point_n=0;
+  187   4                long alt_k=1;
+  188   4                long alt=0;
+  189   4                u8 k;
+  190   4                k=m-n;
+C251 COMPILER V5.60.0,  GPS                                                                04/10/25  17:40:54  PAGE 4   
+
+  191   4                while(k>0)
+  192   4                {           
+  193   5                  if(Buf[n+k-1]=='.')
+  194   5                    point_n=m-n-k;
+  195   5                  else if(Buf[n+k-1]=='-')
+  196   5                    alt=0-alt;
+  197   5                  else
+  198   5                  {             
+  199   6                    alt=alt+ASIIC_n(Buf[n+k-1])*alt_k;
+  200   6                    alt_k=alt_k*10;
+  201   6                  } 
+  202   5                  k-=1;
+  203   5                }
+  204   4                if(point_n!=0)
+  205   4                {
+  206   5                  alt_k=10*point_n;       
+  207   5                  alt=alt/alt_k;
+  208   5                }        
+  209   4                 GPS_Altitude=alt;          
+  210   4              }
+  211   3              m+=1;
+  212   3              n=m;         
+  213   3        // <10> 地球椭球面相对大地水准面的高度       
+  214   3        // <11> 差分时间（从最近一次接收到差分信号开始的秒数，如果不是差分定位将为空）
+  215   3            
+  216   3          }
+  217   2          
+  218   2          /*$GPRMC(推荐定位信息，Recommended Minimum Specific GPS/Transit Data) 
+  219   2          $GPRMC 语句的基本格式如下：
+  220   2          $GPRMC,(1),(2),(3),(4),(5),(6),(7),(8),(9),(10),(11),(12)*hh(CR)(LF)
+  221   2          (1)UTC 时间，hhmmss（时分秒）
+  222   2          (2)定位状态，A=有效定位，V=无效定位
+  223   2          (3)纬度 ddmm.mmmmm 度分）
+  224   2          (4)纬度半球 N（北半球）或 S（南半球）
+  225   2          (5)经度 dddmm.mmmmm 度分）
+  226   2          (6)经度半球 E（东经）或 W（西经）
+  227   2          (7)地面速率（000.0~999.9 节）
+  228   2          (8)地面航向（000.0~359.9 度，以真北方为参考基准）
+  229   2          (9)UTC 日期，ddmmyy（日月年）
+  230   2          (10)磁偏角（000.0~180.0 度，前导位数不足则补 0）
+  231   2          (11)磁偏角方向，E（东）或 W（西） (12)模式指示（A=自主定位，D=差分，R=RTK，E=估算，N=数据无效
+  232   2          */
+  233   2          else if(Buf[3]==0x52 && Buf[4]==0x4D && Buf[5]==0x43)//RMC
+  234   2          { 
+  235   3            u8 m,n;         
+  236   3            m=7;
+  237   3            n=7;
+  238   3            //* <1> UTC时间，hhmmss:tt（时分秒）格式
+  239   3            while (Buf[m]!=0x2c)//分隔符，逗号
+  240   3            {
+  241   4              m+=1;
+  242   4              if((m-n)>10)
+  243   4                break;
+  244   4            }
+  245   3            /*
+  246   3            if((m-n)==10)//解析时间
+  247   3            {
+  248   3              
+  249   3            }*/
+  250   3            
+  251   3            m+=1;
+  252   3            n=m;
+  253   3            //(2)定位状态，A=有效定位，V=无效定位
+  254   3            while (Buf[m]!=0x2c)//分隔符，逗号
+  255   3            {
+  256   4              m+=1;
+C251 COMPILER V5.60.0,  GPS                                                                04/10/25  17:40:54  PAGE 5   
+
+  257   4              if(m>3)
+  258   4              break;
+  259   4            }
+  260   3            if((m-n)==1)
+  261   3            {           
+  262   4              if(Buf[n]=='A')//A=有效定位
+  263   4                GPS_Status=1;                       
+  264   4              else            
+  265   4                GPS_Status=0;//定位无效                 
+  266   4            }
+  267   3            m+=1;
+  268   3            n=m;  
+  269   3            //有效定位
+  270   3            if( GPS_Status==1)
+  271   3            {                       
+  272   4              int Co;
+  273   4              //(3)纬度 ddmm.mmmmm 度分）
+  274   4               while (Buf[m]!=0x2c)//分隔符，逗号
+  275   4              {
+  276   5                 m+=1;
+  277   5                 if((m-n)>10)
+  278   5                   break;
+  279   5              }
+  280   4              if((m-n)==10)
+  281   4              {
+  282   5                u32 GPS_Lat_D,GPS_Lat_m,GPS_Lat_s;//定位坐标纬度，度、分
+  283   5                
+  284   5              //度
+  285   5                GPS_Lat_D=ASIIC_n(Buf[n])*10+ASIIC_n(Buf[n+1]);
+  286   5                GPS_lat_H=GPS_Lat_D;
+  287   5              //分
+  288   5                GPS_Lat_m=ASIIC_n(Buf[n+2])*10+ASIIC_n(Buf[n+3]);
+  289   5                GPS_Lat_s=ASIIC_n(Buf[n+5])*10000+ASIIC_n(Buf[n+6])*1000+ASIIC_n(Buf[n+7])*100;
+  290   5                GPS_Lat_s=GPS_Lat_s+ASIIC_n(Buf[n+8])*10+ASIIC_n(Buf[n+9]);
+  291   5                
+  292   5                GPS_lat_L=((GPS_Lat_m*100000+GPS_Lat_s)*10)/6;
+  293   5                GPS_Lat=GPS_Lat_D*10000000+GPS_lat_L;
+  294   5               }
+  295   4               m+=1;
+  296   4               n=m;
+  297   4              //(4)纬度半球 N（北半球）或 S（南半球）
+  298   4                while (Buf[m]!=0x2c)//分隔符，逗号
+  299   4                {
+  300   5                   m+=1;
+  301   5                   if((m-n)>3)
+  302   5                     break;
+  303   5                }
+  304   4                if((m-n)==1)
+  305   4                {
+  306   5                   if(Buf[n]==0x4E)//N=北半球
+  307   5                   GPS_NS=1;
+  308   5                   else
+  309   5                   GPS_NS=0;//S（南半球）  
+  310   5                }
+  311   4                m+=1;
+  312   4                n=m;  
+  313   4               //(5)经度 dddmm.mmmmm 度分）
+  314   4              while (Buf[m]!=0x2c)//分隔符，逗号
+  315   4              {
+  316   5                 m+=1;
+  317   5                 if((m-n)>11)
+  318   5                   break;
+  319   5              }
+  320   4              if((m-n)==11)
+  321   4              {
+  322   5                u32  GPS_lon_D,GPS_lon_m,GPS_lon_s;//定位坐标经度，度、分
+C251 COMPILER V5.60.0,  GPS                                                                04/10/25  17:40:54  PAGE 6   
+
+  323   5              //度
+  324   5                GPS_lon_D=ASIIC_n(Buf[n])*100+ASIIC_n(Buf[n+1])*10+ASIIC_n(Buf[n+2]);
+  325   5                GPS_lon_H=GPS_lon_D;
+  326   5              //分
+  327   5                GPS_lon_m=ASIIC_n(Buf[n+3])*10+ASIIC_n(Buf[n+4]);
+  328   5                GPS_lon_s=ASIIC_n(Buf[n+6])*10000+ASIIC_n(Buf[n+7])*1000+ASIIC_n(Buf[n+8])*100;
+  329   5                GPS_lon_s=GPS_lon_s+ASIIC_n(Buf[n+9])*10+ASIIC_n(Buf[n+10]);
+  330   5                GPS_lon_L=((GPS_lon_m*100000+GPS_lon_s)*10)/6;     
+  331   5                GPS_lon=GPS_lon_D*10000000+GPS_lon_L;        
+  332   5              }
+  333   4              m+=1;
+  334   4              n=m;  
+  335   4               //(6)经度半球 E（东经）或 W（西经）
+  336   4              while (Buf[m]!=0x2c)//分隔符，逗号
+  337   4              {
+  338   5                 m+=1;
+  339   5                 if((m-n)>3)
+  340   5                    break;
+  341   5              }
+  342   4              if((m-n)==1)
+  343   4              {
+  344   5                 if(Buf[n]==0x45)//E（东经）
+  345   5                 GPS_EW=1;
+  346   5                 else
+  347   5                 GPS_EW=0;//W（西经）
+  348   5              }
+  349   4                m+=1;
+  350   4                n=m;        
+  351   4              //(7)地面速率（0.000~999.9 节）
+  352   4              while (Buf[m]!=',')//分隔符，逗号
+  353   4              {
+  354   5                 m+=1;
+  355   5                 if((m-n)>8)
+  356   5                   break;
+  357   5              }
+  358   4              if((m-n)>3)
+  359   4              {
+  360   5                u8 hi;
+  361   5                u32 GPS_s;
+  362   5                hi=n;
+  363   5                while (Buf[hi]!='.')//分隔符.
+  364   5                {
+  365   6                  hi+=1;
+  366   6                  if((hi-n)>6)
+  367   6                    break;
+  368   6                }
+  369   5                switch(hi-n)
+  370   5                {
+  371   6                  case 1://m.nnn
+  372   6                    GPS_s=(ASIIC_n(Buf[n])*10+ASIIC_n(Buf[n+2]))*514;           
+  373   6                    break;
+  374   6                  case 2://mm.nn;
+  375   6                    GPS_s=((ASIIC_n(Buf[n]))*100+ASIIC_n(Buf[n+1])*10+ASIIC_n(Buf[n+3]))*514;         
+  376   6                    break;
+  377   6                  case 3://mmm.n;
+  378   6                    GPS_s=((ASIIC_n(Buf[n]))*1000+ASIIC_n(Buf[n+1])*100+ASIIC_n(Buf[n+2])*10+ASIIC_n(Buf[n+4]))*514;
+  379   6                    break;
+  380   6                  case 4://mmmm.n;
+  381   6                    GPS_s=((ASIIC_n(Buf[n]))*10000+(ASIIC_n(Buf[n+1]))*1000+ASIIC_n(Buf[n+2])*100+ASIIC_n(Buf[n+3])*10
+             -+ASIIC_n(Buf[n+5]))*514;
+  382   6                    break;            
+  383   6                }
+  384   5                GPS_s=GPS_s/1000;
+  385   5                GPS_Speed=GPS_s;//GPS速度*0.1m/s
+  386   5                
+  387   5              }
+C251 COMPILER V5.60.0,  GPS                                                                04/10/25  17:40:54  PAGE 7   
+
+  388   4              m+=1;
+  389   4              n=m;
+  390   4                 // (8)地面航向（000.0~359.9 度，以真北方为参考基准）
+  391   4              while (Buf[m]!=0x2c)//分隔符，逗号
+  392   4              {
+  393   5                 m+=1;
+  394   5                 if((m-n)>7)
+  395   5                   break;
+  396   5              }
+  397   4              if((m-n)>3)
+  398   4              {
+  399   5                //航向角度*0.1°
+  400   5                Co=(ASIIC_n(Buf[n]))*1000+ASIIC_n(Buf[n+1])*100+ASIIC_n(Buf[n+2])*10+ASIIC_n(Buf[n+4]);
+  401   5                if(Co>-1 &&Co<3600)
+  402   5                {
+  403   6                  GPS_HDG=Co;
+  404   6                }
+  405   5              } 
+  406   4            }     
+  407   3          }
+  408   2        }
+  409   1      }
+  410          //GPS数据串字符分解
+  411          void GPS_RX(u8 buf_n,u8 *buf)
+  412          {
+  413   1        if(buf[0]==0x24)
+  414   1        {     
+  415   2          u8 m=0;
+  416   2          u8 buf_n_start=0;
+  417   2          u8 buf_n_stop=0;  
+  418   2          bit msg_ok=0;
+  419   2      
+  420   2          while(m<(buf_n-1))
+  421   2          {
+  422   3            m+=1;
+  423   3            switch (buf[m])
+  424   3            {
+  425   4              case '$':
+  426   4                buf_n_start=m;
+  427   4              break;
+  428   4              case '*':
+  429   4                buf_n_stop=m;
+  430   4                msg_ok=1;
+  431   4              break;
+  432   4            }
+  433   3            if(msg_ok==1)//消息装载完毕
+  434   3            {
+  435   4              u8 k,i;
+  436   4              u8 Read_Data[128]={0};
+  437   4              k=buf_n_stop-buf_n_start+2;
+  438   4              for(i=0;i<k+1;i++)
+  439   4              {
+  440   5                Read_Data[i]=buf[buf_n_start+i];
+  441   5              }
+  442   4              if(buf[buf_n_stop+1]==nmea_calc_checksum(Read_Data));
+  443   4              {
+  444   5                 GPS_Parser(Read_Data);
+  445   5              }
+  446   4              msg_ok=0;
+  447   4            }               
+  448   3          }
+  449   2        }
+  450   1        else if(buf[0]==0xB5 )
+  451   1        {
+  452   2          Ublox_RX(buf);
+  453   2        }
+C251 COMPILER V5.60.0,  GPS                                                                04/10/25  17:40:54  PAGE 8   
+
+  454   1      }
+  455          
+  456          /*以下代码计算NMEA语句的校验和.
+  457           * Calculate nmea sentence's checksum
+  458           * @buf:        nmea sentence
+  459           * @return:     checksum
+  460           */
+  461          unsigned char nmea_calc_checksum(const char *buf)
+  462          {
+  463   1              const char *p = buf;
+  464   1              unsigned char chs = 0;
+  465   1              while (*p == '$')               // skip '$'
+  466   1                      p++;
+  467   1              while (*p != '*' && *p != 0)
+  468   1                      chs ^= *p++;
+  469   1              return chs;
+  470   1      }
+  471          
+  472          u8 ASIIC_n(u8 buf)
+  473          {
+  474   1        u8 m; 
+  475   1        if(buf>0x30 && buf<0x3A)
+  476   1           m=buf-0x30;
+  477   1        else
+  478   1          m=0;
+  479   1          return m; 
+  480   1      }
+  481          
+  482          
+  483          void Ublox_RX(u8 *buf)
+  484          {
+  485   1        if(buf[2]==0x01)
+  486   1        {
+  487   2          switch(buf[2])
+  488   2          {
+  489   3            case 0x02:
+  490   3              
+  491   3            break;
+  492   3            case 0x03:
+  493   3              
+  494   3            break;
+  495   3            case 0x06:
+  496   3              
+  497   3            break;
+  498   3            case 0x12:
+  499   3              
+  500   3            break;      
+  501   3          }
+  502   2        }
+  503   1      
+  504   1      }
+  505          
+  506          
+  507          //GPS点位距离和方位角计算
+  508          //方位角是以点1为基准计算的方位角，正北=0°，顺时针增大。
+  509          void GPS_PointCalculate(GPSC *gpsc,u32 Lo1, u32 La1, u32 Lo2, u32 La2)
+  510          {
+  511   1          //计算纬度方向长度
+  512   1        float D_Lat;
+  513   1        float VA_Lat;
+  514   1        float D_LON;
+  515   1        float dist;
+  516   1        
+  517   1        //计算纬度差*0.000001°
+  518   1        //纬度相等时
+  519   1        if(La1==La2){
+C251 COMPILER V5.60.0,  GPS                                                                04/10/25  17:40:54  PAGE 9   
+
+  520   2          D_Lat=0;
+  521   2          VA_Lat=La1;
+  522   2        }
+  523   1        //纬度不等时
+  524   1        else
+  525   1          {
+  526   2          long A_Lat;
+  527   2          float A_Lat_f;
+  528   2          //求角度差
+  529   2          if(La1>La2)
+  530   2            A_Lat=La1-La2;
+  531   2          else
+  532   2            A_Lat=La2-La1;  
+  533   2          A_Lat_f=A_Lat;
+  534   2           //计算纬度方向距离*1m;
+  535   2          D_Lat=DK_Lat*A_Lat_f;
+  536   2          //计算平均纬度
+  537   2          VA_Lat=(La1+La2)/20000000;
+  538   2        } 
+  539   1         //角度转弧度
+  540   1         VA_Lat=VA_Lat/57.295578;
+  541   1        
+  542   1        //计算经度方向长度////////////
+  543   1        //经度相等时
+  544   1        if(Lo1==Lo2){
+  545   2          D_LON=0;
+  546   2          }
+  547   1        //经度不相等时
+  548   1        else{
+  549   2          long A_LON;
+  550   2          float A_LON_f;
+  551   2          //计算经度差*0.0000001°
+  552   2          if(Lo1>Lo2)
+  553   2            A_LON=Lo1-Lo2;
+  554   2          else
+  555   2            A_LON=Lo2-Lo1;
+  556   2          A_LON_f=A_LON;
+  557   2          //计算经度方向距离*1m;
+  558   2          D_LON=A_LON_f*cos(VA_Lat)*DK_Lon;
+  559   2        }
+  560   1        //直线距离求解//////////
+  561   1        if(D_Lat==0 && D_LON==0)
+  562   1          dist=0;
+  563   1        else if(D_Lat==0 && D_LON!=0)
+  564   1          dist=D_LON;
+  565   1        else if(D_Lat!=0 &&D_LON==0)
+  566   1          dist=D_Lat;
+  567   1        //勾股定理求距离
+  568   1        else
+  569   1        { 
+  570   2          dist = sqrt(D_Lat * D_Lat + D_LON * D_LON);
+  571   2        }
+  572   1        //dist=dist*0.985;
+  573   1        //改20250919,DIS距离单位0.1米
+  574   1        if(dist<1000 || dist==1000)
+  575   1          dist=dist*9.92;
+  576   1        else if((dist>1000 && dist<10000) || dist==10000)
+  577   1          dist=dist*9.93;
+  578   1        else if((dist>10000 && dist<200000) || dist==200000)
+  579   1          dist=dist*9.94; 
+  580   1        else if(dist>200000)
+  581   1          dist=dist*9.97; 
+  582   1        
+  583   1        gpsc->Dis=dist;
+  584   1        ////////////以P1为基准求P2的航向角0~360°/////////////////
+  585   1        //反三角函数求角度
+C251 COMPILER V5.60.0,  GPS                                                                04/10/25  17:40:54  PAGE 10  
+
+  586   1        //计算角度前提条件//距离需大于5m
+  587   1        if(dist>5)
+  588   1        {
+  589   2          //特殊情况
+  590   2          //纬度相等
+  591   2          if(La1==La2)
+  592   2          {
+  593   3            //P1经度>P2经度，在东经情况下
+  594   3            if(Lo1<Lo2)
+  595   3              gpsc->HDG=900;//航向角*0.1°
+  596   3            else
+  597   3              gpsc->HDG=2700;//航向角*0.1°
+  598   3          }
+  599   2          //经度相等
+  600   2          else if(Lo1==Lo2)
+  601   2          {
+  602   3            //P1纬度>P2纬度，在东经情况下
+  603   3            if(La1>La2)
+  604   3              gpsc->HDG=1800;//航向角*0.1°
+  605   3            else
+  606   3              gpsc->HDG=0;//航向角*0.1°            
+  607   3          }
+  608   2          //经纬度都不相等
+  609   2          else
+  610   2          {
+  611   3            float C;
+  612   3            //反正切函数求角度
+  613   3            C=atan(D_Lat/D_LON);
+  614   3            //弧度转角度
+  615   3            C=C*57.295578;
+  616   3            //在东经北纬的情况下
+  617   3            if(Lo1<Lo2)
+  618   3            {
+  619   4              if(La1<La2)//象限1
+  620   4                C=(90-C)*10;
+  621   4              else//象限2
+  622   4                C=(90+C)*10;
+  623   4            }
+  624   3            else
+  625   3            {
+  626   4              if(La1>La2)//象限3
+  627   4                C=(270-C)*10;
+  628   4              else//象限4
+  629   4                C=(270+C)*10;
+  630   4            }
+  631   3            gpsc->HDG=C;
+  632   3          } 
+  633   2        }
+  634   1      }
+  635          
+  636          /****
+  637          GPS坐标反推算法
+  638          通过当前GPS坐标、目标方位角*0.1°和距离*0.1m反推出目标的坐标。
+  639          GPS_B *gps_B:目标坐标结构体
+  640          now_Lon：起点坐标经度
+  641          now_Lat:起点坐标维度
+  642          T_Dis：目标距离*0.1米
+  643          T_HDG:目标方向角，相对于当前点的方向角*0.1°
+  644          //本算法仅针对北纬、东经环境下
+  645          ******/
+  646          void GPS_BackWardPoint(GPSE *gps_B, u32 now_Lon, u32 now_Lat, int T_Dis, int T_HDG)
+  647          {
+  648   1        //首先距离必须大于0
+  649   1        if(T_Dis==0)
+  650   1        {
+  651   2            gps_B->Lon=now_Lon;
+C251 COMPILER V5.60.0,  GPS                                                                04/10/25  17:40:54  PAGE 11  
+
+  652   2            gps_B->Lat=now_Lat; 
+  653   2        }
+  654   1        else if(T_Dis>0)
+  655   1        {
+  656   2          float F_Lat,F_Lon;
+  657   2          u32    u32_Lat,u32_Lon;
+  658   2          if(T_HDG==0)//正北,经度=，维度+
+  659   2          {
+  660   3            gps_B->Lon=now_Lon;//经度不变
+  661   3            F_Lat=T_Dis/DK_Lat/10;//维度数值差
+  662   3            u32_Lat=F_Lat;//转换数据格式
+  663   3            gps_B->Lat=now_Lat+u32_Lat;
+  664   3          }
+  665   2          else if(T_HDG>0 &&T_HDG<900)//东北,经度+，维度+
+  666   2          {
+  667   3            float Dis_Lon,Dis_Lat;
+  668   3            float D_Rad;
+  669   3            //角度转弧度
+  670   3            D_Rad=T_HDG/572.95578;//方位角转成弧度      
+  671   3            //解算经纬度分量
+  672   3            Dis_Lon=T_Dis*sin(D_Rad)/10;
+  673   3            Dis_Lat=T_Dis*cos(D_Rad)/10;
+  674   3            //解算经纬度数值差
+  675   3            F_Lat=Dis_Lat/DK_Lat;//维度数值差
+  676   3            F_Lon=Dis_Lon/(DK_Lat*cos(Degree_to_Rad(now_Lat)));//经度数值差
+  677   3            //终值数据类型转换
+  678   3            u32_Lon=F_Lon;//转换数据格式
+  679   3            u32_Lat=F_Lat;//转换数据格式
+  680   3            //终值计算
+  681   3            gps_B->Lon=now_Lon+u32_Lon;
+  682   3            gps_B->Lat=now_Lat+u32_Lat;
+  683   3          }
+  684   2          else if(T_HDG==900)//正东,经度+，维度=
+  685   2          {
+  686   3      
+  687   3            gps_B->Lat=now_Lat;//经度不变
+  688   3            F_Lon=T_Dis/(DK_Lat*cos(Degree_to_Rad(now_Lat)))/10;//经度数值差
+  689   3            u32_Lon=F_Lon;//转换数据格式  
+  690   3            gps_B->Lon=now_Lon+u32_Lon;   
+  691   3          }
+  692   2          else if(T_HDG>900 &&T_HDG<1800)//东南,经度+，维度-
+  693   2          {
+  694   3            float Dis_Lon,Dis_Lat;
+  695   3            float D_Rad;
+  696   3            //角度转弧度
+  697   3            D_Rad=(1800-T_HDG)/572.95578;//方位角转成弧度     
+  698   3            //解算经纬度分量
+  699   3            Dis_Lon=T_Dis*sin(D_Rad)/10;
+  700   3            Dis_Lat=T_Dis*cos(D_Rad)/10;
+  701   3            //解算经纬度数值差
+  702   3            F_Lat=Dis_Lat/DK_Lat;//维度数值差
+  703   3            F_Lon=Dis_Lon/(DK_Lat*cos(Degree_to_Rad(now_Lat)));//经度数值差
+  704   3            //终值数据类型转换
+  705   3            u32_Lon=F_Lon;//转换数据格式
+  706   3            u32_Lat=F_Lat;//转换数据格式
+  707   3            //终值计算
+  708   3            gps_B->Lon=now_Lon+u32_Lon;
+  709   3            gps_B->Lat=now_Lat-u32_Lat;     
+  710   3          }
+  711   2          else if(T_HDG==1800)//正南,经度=，维度-
+  712   2          {
+  713   3            gps_B->Lon=now_Lon;//经度不变
+  714   3            F_Lat=T_Dis/DK_Lat/10;//维度数值差
+  715   3            u32_Lat=F_Lat;//转换数据格式
+  716   3            gps_B->Lat=now_Lat-u32_Lat;   
+  717   3          }
+C251 COMPILER V5.60.0,  GPS                                                                04/10/25  17:40:54  PAGE 12  
+
+  718   2          else if(T_HDG>1800 &&T_HDG<2700)//西南,经度-，维度-
+  719   2          {
+  720   3            float Dis_Lon,Dis_Lat;
+  721   3            float D_Rad;
+  722   3            //角度转弧度
+  723   3            D_Rad=(T_HDG-1800)/572.95578;//方位角转成弧度     
+  724   3            //解算经纬度分量
+  725   3            Dis_Lon=T_Dis*sin(D_Rad)/10;
+  726   3            Dis_Lat=T_Dis*cos(D_Rad)/10;
+  727   3            //解算经纬度数值差
+  728   3            F_Lat=Dis_Lat/DK_Lat;//维度数值差
+  729   3            F_Lon=Dis_Lon/(DK_Lat*cos(Degree_to_Rad(now_Lat)));//经度数值差
+  730   3            //终值数据类型转换
+  731   3            u32_Lon=F_Lon;//转换数据格式
+  732   3            u32_Lat=F_Lat;//转换数据格式
+  733   3            //终值计算
+  734   3            gps_B->Lon=now_Lon-u32_Lon;
+  735   3            gps_B->Lat=now_Lat-u32_Lat;       
+  736   3          }
+  737   2          else if(T_HDG==2700)//正西,经度-，维度=
+  738   2          {
+  739   3            gps_B->Lat=now_Lat;//经度不变
+  740   3            F_Lon=T_Dis/(DK_Lat*cos(Degree_to_Rad(now_Lat)))/10;//经度数值差
+  741   3            u32_Lon=F_Lon;//转换数据格式  
+  742   3            gps_B->Lon=now_Lon-u32_Lon;     
+  743   3          } 
+  744   2          else if(T_HDG>2700 &&T_HDG<3600)//西北,经度-，维度+
+  745   2          {
+  746   3            float Dis_Lon,Dis_Lat;
+  747   3            float D_Rad;
+  748   3            //角度转弧度
+  749   3            D_Rad=(3600-T_HDG)/572.95578;//方位角转成弧度     
+  750   3            //解算经纬度分量
+  751   3            Dis_Lon=T_Dis*sin(D_Rad)/10;
+  752   3            Dis_Lat=T_Dis*cos(D_Rad)/10;
+  753   3            //解算经纬度数值差
+  754   3            F_Lat=Dis_Lat/DK_Lat;//维度数值差
+  755   3            F_Lon=Dis_Lon/(DK_Lat*cos(Degree_to_Rad(now_Lat)));//经度数值差
+  756   3            //终值数据类型转换
+  757   3            u32_Lon=F_Lon;//转换数据格式
+  758   3            u32_Lat=F_Lat;//转换数据格式
+  759   3            //终值计算
+  760   3            gps_B->Lon=now_Lon-u32_Lon;
+  761   3            gps_B->Lat=now_Lat+u32_Lat;     
+  762   3          }   
+  763   2        }
+  764   1      }
+  765          //角度专弧度
+  766          /*****
+  767          //X_Lat输入的纬度
+  768          
+  769          ***********/
+  770          float  Degree_to_Rad(u32 X_Lat)
+  771          {
+  772   1        float C=0;
+  773   1        C=X_Lat;
+  774   1        /******
+  775   1        C/=10000000;//维度数值有u32转换为float
+  776   1        //角度转弧度
+  777   1        C=C/57.295578;
+  778   1        *///////////
+  779   1        //合并
+  780   1        C/=572955780;//维度弧度
+  781   1        return C;
+  782   1      }
+
+C251 COMPILER V5.60.0,  GPS                                                                04/10/25  17:40:54  PAGE 13  
+
+
+Module Information          Static   Overlayable
+------------------------------------------------
+  code size            =      5164     ------
+  ecode size           =    ------     ------
+  data size            =    ------     ------
+  idata size           =    ------     ------
+  pdata size           =    ------     ------
+  xdata size           =    ------     ------
+  xdata-const size     =    ------     ------
+  edata size           =        40        237
+  bit size             =         3          1
+  ebit size            =    ------     ------
+  bitaddressable size  =    ------     ------
+  ebitaddressable size =    ------     ------
+  far data size        =    ------     ------
+  huge data size       =    ------     ------
+  const size           =    ------     ------
+  hconst size          =       218     ------
+End of Module Information.
+
+
+C251 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

@@ -1,0 +1,121 @@
+C251 COMPILER V5.60.0,  Task_allocation                                                    04/10/25  17:40:49  PAGE 1   
+
+
+C251 COMPILER V5.60.0, COMPILATION OF MODULE Task_allocation
+OBJECT MODULE PLACED IN .\Objects\Task_allocation.obj
+COMPILER INVOKED BY: C:\Keil_v5\C251\BIN\C251.EXE Task_allocation.c XSMALL BROWSE DEBUG PRINT(.\Listings\Task_allocation
+                    -.lst) TABS(2) OBJECT(.\Objects\Task_allocation.obj) 
+
+stmt  level    source
+
+    1          
+    2          /* Task_allocation 任务分配文件        */
+    3          /*---------------------------------------------------------------------*/
+    4          
+    5          #include  "Task_allocation.h"
+    6          #include  "config.h"
+    7          #include  "SYS_config.h"
+    8          #include  "STC32G_GPIO.h"
+    9          #include  "STC32G_ADC.h"
+   10          #include  "STC32G_UART.h"
+   11          #include  "STC32G_NVIC.h"
+   12          #include  "STC32G_Delay.h"
+   13          #include  "STC32G_Switch.h"
+   14          #include  "STC32G_EEPROM.h"
+   15          #include  "STC32G_Timer.h"
+   16          
+   17          #include  "math.h"
+   18          #include  "Communication.h"
+   19          #include  "SYS_Data.h"
+   20          
+   21          //////////////////////////////
+   22          void Task_Allocation(void)
+   23          {
+   24   1          //任务0：
+   25   1          if(task_Mark[0]==1)
+   26   1          {
+   27   2            task_Mark[0]=0;   
+   28   2            TASK_00();  //主串口：接收数据  1000HZ
+   29   2          }
+   30   1          //任务1：
+   31   1          if(task_Mark[1]==1)
+   32   1          {
+   33   2            task_Mark[1]=0;  
+   34   2               TASK_01();//
+   35   2          }
+   36   1          //任务2：
+   37   1          if(task_Mark[2]==1)
+   38   1          {     
+   39   2            task_Mark[2]=0; //
+   40   2            TASK_02();//
+   41   2          }
+   42   1          //任务3：
+   43   1          if(task_Mark[3]==1)
+   44   1          {
+   45   2            task_Mark[3]=0; 
+   46   2            TASK_03();// 
+   47   2          }
+   48   1            //任务4：S
+   49   1          if(task_Mark[4]==1)
+   50   1          {
+   51   2            task_Mark[4]=0;
+   52   2            TASK_04();//  
+   53   2          }
+   54   1          //任务5：
+   55   1          if(task_Mark[5]==1)
+   56   1          {
+   57   2            task_Mark[5]=0;
+   58   2            TASK_05();//    
+C251 COMPILER V5.60.0,  Task_allocation                                                    04/10/25  17:40:49  PAGE 2   
+
+   59   2          }
+   60   1          //任务6：
+   61   1          if(task_Mark[6]==1)
+   62   1          {
+   63   2            task_Mark[6]=0;
+   64   2            TASK_06();//    
+   65   2          }
+   66   1          //任务7：
+   67   1          if(task_Mark[7]==1)
+   68   1          {
+   69   2            task_Mark[7]=0;
+   70   2            TASK_07();  //电
+   71   2          }
+   72   1          //任务8：
+   73   1          if(task_Mark[8]==1)
+   74   1          {
+   75   2            task_Mark[8]=0;
+   76   2            TASK_08();  //  
+   77   2          }   
+   78   1          //任务9：
+   79   1          if(task_Mark[9]==1)
+   80   1          {
+   81   2            task_Mark[9]=0;
+   82   2            TASK_09();//
+   83   2          }
+   84   1      }
+   85          
+
+
+Module Information          Static   Overlayable
+------------------------------------------------
+  code size            =       151     ------
+  ecode size           =    ------     ------
+  data size            =    ------     ------
+  idata size           =    ------     ------
+  pdata size           =    ------     ------
+  xdata size           =    ------     ------
+  xdata-const size     =    ------     ------
+  edata size           =    ------     ------
+  bit size             =    ------     ------
+  ebit size            =    ------     ------
+  bitaddressable size  =    ------     ------
+  ebitaddressable size =    ------     ------
+  far data size        =    ------     ------
+  huge data size       =    ------     ------
+  const size           =    ------     ------
+  hconst size          =    ------     ------
+End of Module Information.
+
+
+C251 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

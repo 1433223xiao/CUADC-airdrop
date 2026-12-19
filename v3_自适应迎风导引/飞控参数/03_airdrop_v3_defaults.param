@@ -1,0 +1,63 @@
+# ==============================================================================
+# CUADC 2026 无人机定点空投 — v3.0 AIRD_* 自定义 Lua 参数默认参考表 (共 40 项)
+# 完全兼容 v2.0 全部 32 项参数, 新增 8 项 v3.0 自适应迎风/防抖/风切变/空速保护参数
+# ==============================================================================
+
+# --- 系统与真实靶心源 [1~8] ---
+AIRD_ENABLE,1
+AIRD_TGT_SRC,0
+AIRD_TGT_WP,2
+AIRD_LAT_D,0
+AIRD_LAT_F,0
+AIRD_LON_D,0
+AIRD_LON_F,0
+AIRD_TGT_ALT,0
+
+# --- 弹道物理模型 [9~12] ---
+AIRD_DRAG_K,0.0085
+AIRD_ROLL_DIST,1.2
+AIRD_OPEN_MS,120
+AIRD_ARM_OFF,0
+
+# --- 2026 规则六重两级安全联锁 [13~23] ---
+AIRD_MIN_ALT,35
+AIRD_MAX_ALT,120
+AIRD_MIN_SPD,7
+AIRD_MAX_ROLL,12
+AIRD_MAX_PITCH,15
+AIRD_GATE_XT,8
+AIRD_TKF_HDG,-1
+AIRD_MAX_HDG,25
+AIRD_SAFE_SIDE,0
+AIRD_SAFE_BUF,10
+AIRD_REQ_AUTO,1
+
+# --- 舵机执行控制 [24~29] ---
+AIRD_PWM_CLOSE,1100
+AIRD_PWM_OPEN,1900
+AIRD_HOLD_MS,3500
+AIRD_NUM_CH,1
+AIRD_STAG_MS,0
+AIRD_POST_REL,0
+
+# --- 风场数据源 [30~32] ---
+AIRD_WIND_SRC,1
+AIRD_WIND_SPD,0
+AIRD_WIND_DIR,0
+
+# --- v3.0 新增自适应导引与鲁棒保护 [33~40] ---
+# 1=开启自动横风迎风侧移导引 (WP_ENTRY/TGT/EXIT 在进入直线前自动迎风微移, 带安全区硬限幅)
+AIRD_XWIND_COMP,1
+# 自动迎风侧移最大允许偏置 (m)
+AIRD_XWIND_MAX,12
+# 投放直线入口/退出航点号 (0=自动取 TGT_WP-1 与 TGT_WP+1)
+AIRD_WP_ENTRY,0
+AIRD_WP_EXIT,0
+# 大气边界层风切变幂律指数 alpha (0=均匀风; 外场草地实飞可按需设 0.14)
+AIRD_WIND_SHEAR,0
+# 横向航线微调修正常数 (m, 航向右侧为正; 用于外场 2D 零偏标定)
+AIRD_BIAS_XT,0
+# 进近锁定后软门限(roll/pitch/xt)连续超限防抖帧数 (4帧=80ms; 硬红线仍1帧即停)
+AIRD_SOFT_DEB,4
+# 1=开启空速计结堵/失效自动降级为手输常风并告警
+AIRD_ASPD_GUARD,1

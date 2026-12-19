@@ -1,0 +1,118 @@
+C251 COMPILER V5.60.0,  Task08                                                             04/10/25  17:40:51  PAGE 1   
+
+
+C251 COMPILER V5.60.0, COMPILATION OF MODULE Task08
+OBJECT MODULE PLACED IN .\Objects\Task08.obj
+COMPILER INVOKED BY: C:\Keil_v5\C251\BIN\C251.EXE Task08.c XSMALL BROWSE DEBUG PRINT(.\Listings\Task08.lst) TABS(2) OBJE
+                    -CT(.\Objects\Task08.obj) 
+
+stmt  level    source
+
+    1          
+    2          /* Task08 任务08文件        */
+    3          /*---------------------------------------------------------------------*/
+    4          
+    5          #include  "Task08.h"
+    6          #include  "SYS_Data.h"
+    7          #include  "Task_allocation.h"
+    8          #include  "SYS_config.h"
+    9          #include  "GPS.h"
+   10          #include  "Data_processing.h"
+   11          
+   12          /*///////////////任务8：/////////
+   13          功能: 抛投点和目标点距离计算
+   14          运行时间间隔：    10ms
+   15                 频率 ：    100HZ  
+   16          时间轴偏移  ：     ms
+   17          *//////////////////////////////
+   18          void TASK_08(void)
+   19          {
+   20   1        ///*
+   21   1          //开始执行抛投判断
+   22   1        if(Key1==1)
+   23   1        {
+   24   2          if(GPSC_TargetPoint.Dis<Target_max_Fire_Dis)
+   25   2          {
+   26   3            if(GPSC_TargetPoint.Dis>Target_min_Dis_t0)
+   27   3            {
+   28   4              Target_Fire_EN=1;
+   29   4            }   
+   30   3            else
+   31   3            {
+   32   4              Target_min_Dis_t0=GPSC_TargetPoint.Dis;
+   33   4            }
+   34   3          }
+   35   2          else
+   36   2          {
+   37   3            Target_Fire_EN=0;
+   38   3            Target_min_Dis_t0=500;
+   39   3          }
+   40   2          
+   41   2        }
+   42   1        //不执行抛投判断
+   43   1        else
+   44   1        {
+   45   2          Target_Fire_EN=0;
+   46   2          Target_min_Dis_t0=500;
+   47   2        }
+   48   1        if(Key2==1)//强制开舱门
+   49   1        {
+   50   2          Target_Fire_EN=1;
+   51   2        }
+   52   1        //*/
+   53   1        /*//
+   54   1        if(GPSC_TargetPoint.Dis<500)
+   55   1            {
+   56   1              if(GPSC_TargetPoint.Dis>Target_min_Dis_t0)
+   57   1              {
+   58   1                 Target_Fire_EN=1;  
+C251 COMPILER V5.60.0,  Task08                                                             04/10/25  17:40:51  PAGE 2   
+
+   59   1              }
+   60   1              else
+   61   1              {
+   62   1                 Target_min_Dis_t0=GPSC_TargetPoint.Dis;
+   63   1              }
+   64   1              
+   65   1            }
+   66   1         else
+   67   1         {
+   68   1           Target_Fire_EN=0;
+   69   1           Target_min_Dis_t0=500;
+   70   1         }
+   71   1        //////*/
+   72   1        if(Target_Fire_EN)
+   73   1        {
+   74   2          OUT_CH[0]=-80;
+   75   2        }
+   76   1        else
+   77   1        {
+   78   2          OUT_CH[0]=100;
+   79   2        }
+   80   1        PWM_OUT[0]=PWM_actress(OUT_CH[0],0);//1
+   81   1        PWM_OUT[1]=PWM_actress(OUT_CH[1],0);//2
+   82   1      }
+
+
+Module Information          Static   Overlayable
+------------------------------------------------
+  code size            =       108     ------
+  ecode size           =    ------     ------
+  data size            =    ------     ------
+  idata size           =    ------     ------
+  pdata size           =    ------     ------
+  xdata size           =    ------     ------
+  xdata-const size     =    ------     ------
+  edata size           =    ------     ------
+  bit size             =    ------     ------
+  ebit size            =    ------     ------
+  bitaddressable size  =    ------     ------
+  ebitaddressable size =    ------     ------
+  far data size        =    ------     ------
+  huge data size       =    ------     ------
+  const size           =    ------     ------
+  hconst size          =    ------     ------
+End of Module Information.
+
+
+C251 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

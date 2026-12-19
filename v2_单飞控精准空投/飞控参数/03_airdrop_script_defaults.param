@@ -1,0 +1,56 @@
+# ==============================================================================
+# CUADC 2026 无人机定点空投 — AIRD_* 自定义 Lua 脚本参数默认值模板
+# 说明: 首次拷贝 airdrop_2026.lua 至 SD 卡 /APM/scripts/ 并重启飞控后,
+#       飞控会自动注册全部 32 个 AIRD_* 参数。平时无需导入本文件, 仅作参数参考/恢复默认用。
+# ==============================================================================
+
+# --- 系统与靶心源 ---
+AIRD_ENABLE,1
+# 0=从 Mission Planner 航线航点(AIRD_TGT_WP)读取靶心; 1=从下方拆分参数读取(CH10一键录靶会自动切1)
+AIRD_TGT_SRC,0
+AIRD_TGT_WP,2
+AIRD_LAT_D,0
+AIRD_LAT_F,0
+AIRD_LON_D,0
+AIRD_LON_F,0
+AIRD_TGT_ALT,0
+
+# --- 弹道物理模型 (2.05kg沙袋+80cm飘带初始估值, 需通过实投反演标定) ---
+AIRD_DRAG_K,0.0085
+AIRD_ROLL_DIST,1.2
+AIRD_OPEN_MS,120
+AIRD_ARM_OFF,0
+
+# --- 2026 规则六重硬联锁 ---
+# 规则 5.4.1 最低高度 30m -> 留 5m 高度计差裕度设 35m (推荐航线巡航高度 38m)
+AIRD_MIN_ALT,35
+AIRD_MAX_ALT,120
+AIRD_MIN_SPD,7
+AIRD_MAX_ROLL,12
+AIRD_MAX_PITCH,15
+# 横向侧偏门限 8m (针对 1区 R=5m / 2区 R=10m; 严重偏航则不投复飞)
+AIRD_GATE_XT,8
+# <0 表示起飞滑跑自动锁存起飞航向; 也可手动填入 0~360 跑道起飞真航向
+AIRD_TKF_HDG,-1
+# 规则 5.4.1 航向差 <=45deg -> 严格锁定 <=20deg
+AIRD_MAX_HDG,20
+# 安全区侧保护: 0=仅靠飞控多边形围栏; 1=起飞航向右侧为安全区(对应规则图1); -1=左侧为安全区
+AIRD_SAFE_SIDE,0
+AIRD_SAFE_BUF,10
+# 1=正式赛强制仅在 AUTO 下自动投(稳拿 +200 分); 电动测试机早期调试可临时改 0 放行 FBWA
+AIRD_REQ_AUTO,1
+
+# --- 舵机执行控制 (2026 一次齐投单路为主, 预留 2027 多路错峰扩展) ---
+AIRD_PWM_CLOSE,1100
+AIRD_PWM_OPEN,1900
+# 触发后强制保开 3.5 秒, 彻底消除旧固件出圈早关夹弹隐患
+AIRD_HOLD_MS,3500
+AIRD_NUM_CH,1
+AIRD_STAG_MS,0
+# 0=保开结束后继续保持打开, 直至拨回 CH8 低位才复位关门(最防卡弹); 1=自动回闭
+AIRD_POST_REL,0
+
+# --- 风场数据 (按加装空速计设计: 1=直读 EKF3 实时风速; 0=手动输入) ---
+AIRD_WIND_SRC,1
+AIRD_WIND_SPD,0
+AIRD_WIND_DIR,0
